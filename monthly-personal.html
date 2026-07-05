@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>개인별 월간 사업실적 — 망남항 어촌신활력증진사업</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#1b3a5c; --navy-dark:#122a44; --sea:#2e7fb0; --sand:#f6f3ec;
+    --ink:#22303c; --sub:#5b6b7a; --line:#e3ded3; --card:#ffffff;
+    --accent:#e8a13c; --ok:#2e8b57; --bad:#c0504d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--sand);color:var(--ink);line-height:1.65;word-break:keep-all}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:800;font-size:1.05rem}
+  .brand small{font-weight:400;opacity:.75;margin-left:8px;font-size:.78rem}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .top-actions .who{font-size:.82rem;opacity:.85}
+  .top-actions a{border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 13px;border-radius:8px;font-size:.85rem}
+  .top-actions a:hover{background:rgba(255,255,255,.12)}
+
+  main{padding:38px 0 64px}
+  h2.sec{font-size:1.25rem;color:var(--navy);margin-bottom:6px;letter-spacing:-.02em}
+  p.sec-sub{color:var(--sub);font-size:.87rem;margin-bottom:18px}
+
+  .guard{max-width:460px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px;text-align:center}
+  .guard a{display:inline-block;margin-top:16px;background:var(--navy);color:#fff;padding:11px 22px;border-radius:10px;font-weight:700}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;margin-bottom:26px}
+  label{display:block;font-size:.85rem;font-weight:700;color:var(--navy);margin:16px 0 6px}
+  select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:.95rem;font-family:inherit;background:#fbfaf7}
+  select:focus,textarea:focus{outline:2px solid var(--sea);border-color:transparent}
+  textarea{min-height:110px;resize:vertical;line-height:1.7}
+  .ym-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+  .ym-row > div{flex:1;min-width:120px}
+  .status-badge{flex-shrink:0;font-size:.8rem;font-weight:800;padding:8px 16px;border-radius:999px}
+  .status-badge.none{background:#eef1f4;color:var(--sub)}
+  .status-badge.temp{background:#fdf3e3;color:#a06b12}
+  .status-badge.final{background:#e9f6ee;color:var(--ok)}
+
+  .final-note{display:none;margin-top:16px;padding:13px 16px;border-radius:10px;background:#e9f6ee;color:var(--ok);font-size:.88rem}
+  .final-note.on{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .final-note button{border:1px solid #cde8d8;background:#fff;color:var(--ok);border-radius:8px;padding:7px 14px;font-size:.82rem;cursor:pointer;font-family:inherit}
+
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .actions button{flex:1;min-width:150px;border:none;border-radius:10px;padding:14px;font-size:.98rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn-temp{background:#e7ecf1;color:var(--navy)}
+  .btn-temp:hover{background:#d8e1e9}
+  .btn-final{background:var(--navy);color:#fff}
+  .btn-final:hover{background:var(--navy-dark)}
+  .actions button:disabled{opacity:.5;cursor:not-allowed}
+  .msg{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:.88rem;display:none}
+  .msg.ok{display:block;background:#e9f6ee;color:var(--ok)}
+  .msg.bad{display:block;background:#fbeeed;color:var(--bad)}
+
+  .hist{display:flex;flex-direction:column;gap:8px}
+  .hist-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 18px;display:flex;align-items:center;gap:12px;cursor:pointer}
+  .hist-item:hover{background:#faf8f2}
+  .hist-item .ym{font-weight:700;color:var(--navy);font-size:.92rem;min-width:90px}
+  .hist-item .st{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px}
+  .hist-item .st.temp{background:#fdf3e3;color:#a06b12}
+  .hist-item .st.final{background:#e9f6ee;color:var(--ok)}
+  .hist-item .pv{flex:1;font-size:.82rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--sub);font-size:.88rem}
+
+  @media(max-width:640px){ .panel{padding:20px 18px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="admin.html">개인별 월간 사업실적 <small>임시저장 · 최종저장</small></a>
+    <div class="top-actions">
+      <span class="who" id="whoami"></span>
+      <a href="admin.html">← 업무 메뉴</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="guard" id="guard" style="display:none">
+      <h2 style="color:var(--navy)">로그인이 필요합니다</h2>
+      <p style="font-size:.88rem;color:var(--sub);margin-top:8px">월간 실적 기록은 담당자 로그인 후 이용할 수 있습니다.</p>
+      <a href="admin.html">로그인 하러 가기</a>
+    </div>
+
+    <div id="app" style="display:none">
+
+      <div class="panel">
+        <h2 class="sec">월간 실적 입력</h2>
+        <p class="sec-sub">해당 월을 선택하면 저장된 내용을 불러옵니다. 임시저장은 수정 가능, 최종저장하면 제출 완료로 잠깁니다.</p>
+
+        <div class="ym-row">
+          <div>
+            <label for="selYear">연도</label>
+            <select id="selYear" onchange="loadRecord()"></select>
+          </div>
+          <div>
+            <label for="selMonth">월</label>
+            <select id="selMonth" onchange="loadRecord()"></select>
+          </div>
+          <span class="status-badge none" id="stBadge">기록 없음</span>
+        </div>
+
+        <div class="final-note" id="finalNote">
+          <span>✅ 이 달은 최종저장(제출 완료)되어 잠겨 있습니다.</span>
+          <button onclick="reopenRecord()">수정하기 (임시저장 상태로 되돌리기)</button>
+        </div>
+
+        <div id="formFields">
+          <label for="fWork">1. 주요 추진 업무</label>
+          <textarea id="fWork" placeholder="이번 달에 수행한 주요 업무를 적어주세요"></textarea>
+          <label for="fResult">2. 실적 및 성과</label>
+          <textarea id="fResult" placeholder="정량 실적(횟수·인원·금액 등)과 정성 성과를 적어주세요"></textarea>
+          <label for="fPlan">3. 다음 달 계획</label>
+          <textarea id="fPlan" placeholder="다음 달 추진 예정 업무를 적어주세요"></textarea>
+          <label for="fNote">4. 특이사항 · 건의</label>
+          <textarea id="fNote" style="min-height:80px" placeholder="공유할 특이사항이나 건의가 있으면 적어주세요 (없으면 비워두세요)"></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn-temp" id="tempBtn" onclick="saveRecord('temp')">💾 임시저장</button>
+          <button class="btn-final" id="finalBtn" onclick="saveRecord('final')">✅ 최종저장 (제출)</button>
+        </div>
+        <div class="msg" id="saveMsg"></div>
+      </div>
+
+      <h2 class="sec">나의 기록</h2>
+      <p class="sec-sub">클릭하면 해당 월을 불러옵니다.</p>
+      <div class="hist" id="histList"><div class="empty">불러오는 중...</div></div>
+
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+var SB_URL = 'https://gklecgujcoznxyvywnyu.supabase.co';
+var SB_KEY = 'sb_publishable_gedQpfHqmnd1hlGNnrglLw_n5b3f3YN';
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+var me = null, myName = '';
+var curStatus = null; // null | 'temp' | 'final'
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showMsg(ok, text){
+  var m = document.getElementById('saveMsg');
+  m.className = ok ? 'msg ok' : 'msg bad'; m.textContent = text;
+}
+
+/* ── 세션 가드 ── */
+async function init(){
+  var res = await sb.auth.getSession();
+  var session = res.data ? res.data.session : null;
+  if(!session || !session.user){ document.getElementById('guard').style.display='block'; return; }
+  var email = session.user.email;
+  var adm = await sb.rpc('is_admin');
+  var approved = (adm.data === true);
+  var row = await sb.from('mn_members').select('approved,name').eq('email', email).maybeSingle();
+  if(row.data){ myName = row.data.name || ''; approved = approved || !!row.data.approved; }
+  if(!approved){ await sb.auth.signOut(); document.getElementById('guard').style.display='block'; return; }
+  me = email;
+  document.getElementById('whoami').textContent = me;
+  document.getElementById('app').style.display = 'block';
+
+  // 연/월 셀렉트 채우기 (올해 기준 ±1년)
+  var now = new Date();
+  var ys = document.getElementById('selYear');
+  for(var y = now.getFullYear()-1; y <= now.getFullYear()+1; y++){
+    ys.innerHTML += '<option value="'+y+'"'+(y===now.getFullYear()?' selected':'')+'>'+y+'년</option>';
+  }
+  var ms = document.getElementById('selMonth');
+  for(var m = 1; m <= 12; m++){
+    ms.innerHTML += '<option value="'+m+'"'+(m===now.getMonth()+1?' selected':'')+'>'+m+'월</option>';
+  }
+  loadRecord();
+  loadHistory();
+}
+
+function setFieldsDisabled(dis){
+  ['fWork','fResult','fPlan','fNote'].forEach(function(id){ document.getElementById(id).disabled = dis; });
+  document.getElementById('tempBtn').disabled = dis;
+  document.getElementById('finalBtn').disabled = dis;
+}
+function setStatusUI(status){
+  curStatus = status;
+  var b = document.getElementById('stBadge');
+  var fn = document.getElementById('finalNote');
+  if(status === 'final'){
+    b.className = 'status-badge final'; b.textContent = '최종저장됨';
+    fn.classList.add('on');
+    setFieldsDisabled(true);
+  }else if(status === 'temp'){
+    b.className = 'status-badge temp'; b.textContent = '임시저장';
+    fn.classList.remove('on');
+    setFieldsDisabled(false);
+  }else{
+    b.className = 'status-badge none'; b.textContent = '기록 없음';
+    fn.classList.remove('on');
+    setFieldsDisabled(false);
+  }
+}
+
+/* ── 선택한 월 기록 불러오기 ── */
+async function loadRecord(){
+  var y = parseInt(document.getElementById('selYear').value, 10);
+  var m = parseInt(document.getElementById('selMonth').value, 10);
+  document.getElementById('saveMsg').className = 'msg';
+  var res = await sb.from('mn_monthly_personal').select('*')
+    .eq('user_email', me).eq('year', y).eq('month', m).maybeSingle();
+  var c = (res.data && res.data.content) || {};
+  document.getElementById('fWork').value = c.work || '';
+  document.getElementById('fResult').value = c.results || '';
+  document.getElementById('fPlan').value = c.plan || '';
+  document.getElementById('fNote').value = c.notes || '';
+  setStatusUI(res.data ? res.data.status : null);
+}
+
+/* ── 저장 (temp / final) ── */
+async function saveRecord(status){
+  var y = parseInt(document.getElementById('selYear').value, 10);
+  var m = parseInt(document.getElementById('selMonth').value, 10);
+  var content = {
+    work: document.getElementById('fWork').value.trim(),
+    results: document.getElementById('fResult').value.trim(),
+    plan: document.getElementById('fPlan').value.trim(),
+    notes: document.getElementById('fNote').value.trim()
+  };
+  if(!content.work && !content.results){ showMsg(false, '주요 추진 업무 또는 실적을 입력해 주세요.'); return; }
+  if(status === 'final' && !confirm(y + '년 ' + m + '월 실적을 최종저장(제출)할까요?\n최종저장하면 잠기며, 필요시 다시 열 수 있습니다.')) return;
+  var row = { user_email: me, user_name: myName, year: y, month: m,
+              content: content, status: status, updated_at: new Date().toISOString() };
+  var res = await sb.from('mn_monthly_personal').upsert(row, { onConflict: 'user_email,year,month' });
+  if(res.error){ showMsg(false, '저장 실패: ' + res.error.message); return; }
+  setStatusUI(status);
+  showMsg(true, status === 'final' ? '✅ 최종저장(제출) 완료!' : '💾 임시저장 완료. 언제든 이어서 수정할 수 있습니다.');
+  loadHistory();
+}
+
+/* ── 최종저장 잠금 해제 ── */
+async function reopenRecord(){
+  var y = parseInt(document.getElementById('selYear').value, 10);
+  var m = parseInt(document.getElementById('selMonth').value, 10);
+  if(!confirm(y + '년 ' + m + '월 기록을 임시저장 상태로 되돌려 수정할까요?')) return;
+  var res = await sb.from('mn_monthly_personal').update({ status: 'temp' })
+    .eq('user_email', me).eq('year', y).eq('month', m);
+  if(res.error){ alert('처리 실패: ' + res.error.message); return; }
+  setStatusUI('temp');
+  showMsg(true, '수정 모드로 전환했습니다. 수정 후 다시 최종저장하세요.');
+  loadHistory();
+}
+
+/* ── 나의 기록 목록 ── */
+async function loadHistory(){
+  var box = document.getElementById('histList');
+  var res = await sb.from('mn_monthly_personal').select('*')
+    .eq('user_email', me).order('year',{ascending:false}).order('month',{ascending:false});
+  if(res.error){ box.innerHTML = '<div class="empty">기록을 불러오지 못했습니다.</div>'; return; }
+  var rows = res.data || [];
+  if(!rows.length){ box.innerHTML = '<div class="empty">아직 기록이 없습니다. 이번 달 실적부터 기록해 보세요!</div>'; return; }
+  box.innerHTML = rows.map(function(r){
+    var pv = (r.content && r.content.work) ? r.content.work : '';
+    return '<div class="hist-item" onclick="gotoMonth(' + r.year + ',' + r.month + ')">'
+      + '<span class="ym">' + r.year + '년 ' + r.month + '월</span>'
+      + '<span class="st ' + r.status + '">' + (r.status==='final'?'최종':'임시') + '</span>'
+      + '<span class="pv">' + esc(pv) + '</span>'
+      + '</div>';
+  }).join('');
+}
+function gotoMonth(y, m){
+  document.getElementById('selYear').value = String(y);
+  document.getElementById('selMonth').value = String(m);
+  loadRecord();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+init();
+</script>
+
+<!-- ── 개선의견 위젯 (사이트 테스트용) ── -->
+<style>
+#fbBtn{position:fixed;bottom:18px;right:18px;z-index:90;background:#e8a13c;color:#3a2a0d;border:none;border-radius:999px;padding:12px 18px;font-weight:800;font-size:.88rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:inherit}
+#fbPanel{display:none;position:fixed;bottom:70px;right:18px;z-index:90;width:300px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#fbPanel.on{display:block}
+#fbPanel h4{color:#1b3a5c;font-size:.92rem;margin-bottom:8px}
+#fbPanel textarea{width:100%;min-height:90px;border:1px solid #e3ded3;border-radius:9px;padding:9px 11px;font-size:.86rem;font-family:inherit;background:#fbfaf7;resize:vertical}
+#fbPanel button{margin-top:8px;width:100%;background:#1b3a5c;color:#fff;border:none;border-radius:9px;padding:10px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit}
+#fbMsg{font-size:.78rem;margin-top:6px;display:none}
+</style>
+<div id="fbPanel">
+  <h4>💬 이 페이지 개선의견</h4>
+  <textarea id="fbText" placeholder="불편한 점, 개선 아이디어를 자유롭게 적어주세요" maxlength="500"></textarea>
+  <button onclick="sendPageFeedback()">보내기</button>
+  <div id="fbMsg"></div>
+</div>
+<button id="fbBtn" onclick="document.getElementById('fbPanel').classList.toggle('on')">💬 개선의견</button>
+<script>
+async function sendPageFeedback(){
+  var t = document.getElementById('fbText').value.trim();
+  var m = document.getElementById('fbMsg');
+  m.style.display = 'block';
+  if(!t){ m.style.color = '#c0504d'; m.textContent = '내용을 입력해 주세요.'; return; }
+  var ses = await sb.auth.getSession();
+  var email = (ses.data && ses.data.session) ? ses.data.session.user.email : null;
+  var res = await sb.from('mn_feedback').insert({ page: location.pathname, opinion: t, author_email: email });
+  if(res.error){ m.style.color = '#c0504d'; m.textContent = '전송 실패: ' + res.error.message; return; }
+  m.style.color = '#2e8b57'; m.textContent = '✅ 의견이 접수되었습니다. 감사합니다!';
+  document.getElementById('fbText').value = '';
+}
+</script>
+</body>
+</html>

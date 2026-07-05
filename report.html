@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사업결과보고 — 망남항 어촌신활력증진사업</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#1b3a5c; --navy-dark:#122a44; --sea:#2e7fb0; --sand:#f6f3ec;
+    --ink:#22303c; --sub:#5b6b7a; --line:#e3ded3; --card:#ffffff;
+    --accent:#e8a13c; --ok:#2e8b57; --bad:#c0504d; --violet:#6b5ca5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--sand);color:var(--ink);line-height:1.65;word-break:keep-all}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:800;font-size:1.05rem}
+  .brand small{font-weight:400;opacity:.75;margin-left:8px;font-size:.78rem}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .top-actions .who{font-size:.82rem;opacity:.85}
+  .top-actions a,.top-actions button{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;padding:7px 13px;border-radius:8px;font-size:.85rem;cursor:pointer;font-family:inherit}
+  .top-actions a:hover,.top-actions button:hover{background:rgba(255,255,255,.12)}
+
+  main{padding:38px 0 64px}
+  h2.sec{font-size:1.25rem;color:var(--navy);margin-bottom:6px;letter-spacing:-.02em}
+  p.sec-sub{color:var(--sub);font-size:.87rem;margin-bottom:18px}
+
+  .guard{max-width:460px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px;text-align:center}
+  .guard a{display:inline-block;margin-top:16px;background:var(--navy);color:#fff;padding:11px 22px;border-radius:10px;font-weight:700}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;margin-bottom:26px}
+  .step-h{display:flex;align-items:center;gap:10px;margin:26px 0 4px;padding-top:22px;border-top:1px solid var(--line)}
+  .step-h:first-of-type{margin-top:8px;padding-top:0;border-top:none}
+  .step-h .n{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:.82rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .step-h b{color:var(--navy);font-size:1rem}
+  .step-h small{color:var(--sub);font-size:.8rem}
+  .lock-hint{margin-top:10px;font-size:.82rem;color:#a06b12;background:#fdf3e3;border-radius:9px;padding:9px 14px;display:none}
+  .lock-hint.on{display:block}
+  label{display:block;font-size:.85rem;font-weight:700;color:var(--navy);margin:16px 0 6px}
+  label:first-child{margin-top:0}
+  input[type=text],select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:.95rem;font-family:inherit;background:#fbfaf7}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--sea);border-color:transparent}
+  textarea{min-height:260px;resize:vertical;line-height:1.7}
+
+  /* 사진 업로드 */
+  .photo-zone{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--sub);font-size:.88rem;cursor:pointer;background:#fbfaf7}
+  .photo-zone:hover{border-color:var(--sea);color:var(--sea)}
+  .photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+  .photo-grid .ph{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+  .photo-grid img{width:100%;height:90px;object-fit:cover;display:block}
+  .photo-grid .rm{position:absolute;top:4px;right:4px;background:rgba(20,30,40,.75);color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:.7rem;cursor:pointer}
+  .photo-grid .uploading{display:flex;align-items:center;justify-content:center;height:90px;background:#eef1f4;color:var(--sub);font-size:.78rem}
+
+  /* AI 검수 */
+  .ai-box{border:1.5px solid var(--violet);border-radius:12px;padding:18px 20px;margin-top:18px;background:#f7f5fc}
+  .ai-box .ai-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .ai-box h3{color:var(--violet);font-size:.98rem}
+  .ai-btn{background:var(--violet);color:#fff;border:none;border-radius:9px;padding:10px 18px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .ai-btn:hover{opacity:.9}
+  .ai-btn:disabled{opacity:.5;cursor:wait}
+  .ai-result{margin-top:14px;display:none}
+  .ai-result.on{display:block}
+  .ai-cat{background:#fff;border:1px solid #e2dcf2;border-radius:10px;padding:12px 16px;margin-top:8px}
+  .ai-cat b{font-size:.85rem;color:var(--violet)}
+  .ai-cat ul{margin:6px 0 0 18px;font-size:.85rem;color:var(--ink)}
+  .ai-cat .none{font-size:.83rem;color:var(--sub)}
+  .ai-note{margin-top:10px;font-size:.8rem;color:var(--sub)}
+  .ai-apply{margin-top:12px;background:#fff;color:var(--violet);border:1.5px solid var(--violet);border-radius:9px;padding:9px 16px;font-size:.86rem;font-weight:700;cursor:pointer;font-family:inherit;display:none}
+  .ai-apply.on{display:inline-block}
+
+  /* 저장 버튼 */
+  .actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .actions button{flex:1;min-width:160px;border:none;border-radius:10px;padding:14px;font-size:.98rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn-draft{background:#e7ecf1;color:var(--navy)}
+  .btn-draft:hover{background:#d8e1e9}
+  .btn-publish{background:var(--navy);color:#fff}
+  .btn-publish:hover{background:var(--navy-dark)}
+  .actions button:disabled{opacity:.55;cursor:wait}
+  .msg{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:.88rem;display:none}
+  .msg.ok{display:block;background:#e9f6ee;color:var(--ok)}
+  .msg.bad{display:block;background:#fbeeed;color:var(--bad)}
+
+  /* 내 보고서 목록 */
+  .rep-list{display:flex;flex-direction:column;gap:10px}
+  .rep-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .rep-item .st{flex-shrink:0;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px}
+  .rep-item .st.pub{background:#e9f6ee;color:var(--ok)}
+  .rep-item .st.dft{background:#fdf3e3;color:#a06b12}
+  .rep-item .t{flex:1;min-width:180px;font-size:.92rem;font-weight:600}
+  .rep-item .d{font-size:.78rem;color:#98a4af}
+  .rep-item button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:.8rem;cursor:pointer;font-family:inherit}
+  .rep-item button.danger{color:var(--bad);border-color:#eed3d2}
+  .rep-empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:28px;text-align:center;color:var(--sub);font-size:.88rem}
+
+  @media(max-width:640px){ .panel{padding:20px 18px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="admin.html">사업결과보고 <small>작성·게시</small></a>
+    <div class="top-actions">
+      <span class="who" id="whoami"></span>
+      <a href="admin.html">← 업무 메뉴</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <!-- 로그인 안내 (비로그인) -->
+    <div class="guard" id="guard" style="display:none">
+      <h2 style="color:var(--navy)">로그인이 필요합니다</h2>
+      <p style="font-size:.88rem;color:var(--sub);margin-top:8px">사업결과보고 작성은 담당자 로그인 후 이용할 수 있습니다.</p>
+      <a href="admin.html">로그인 하러 가기</a>
+    </div>
+
+    <div id="app" style="display:none">
+
+      <!-- ── 작성 폼 ── -->
+      <div class="panel">
+        <h2 class="sec" id="formTitle">새 결과보고 작성</h2>
+        <p class="sec-sub">① 작성 → ② AI 검수 → ③ 저장·게시 순서로 진행합니다. AI 검수를 실행해야 게시할 수 있습니다.</p>
+
+        <div class="step-h"><span class="n">1</span><b>보고서 작성</b><small>제목·내용·사진</small></div>
+        <label for="rTitle">제목 *</label>
+        <input type="text" id="rTitle" placeholder="예: 망남 마을학교 2026년 여름 캠프 운영 결과" maxlength="120">
+
+        <label for="rSub">단위사업</label>
+        <select id="rSub">
+          <option value="0">일반 (전체 사업)</option>
+          <option value="1">A1. 교육문화스테이션 조성</option>
+          <option value="2">A2. 망남활력스테이션 조성</option>
+          <option value="3">A3. 어항시설 정비</option>
+          <option value="4">B1. 망남 건강관리실</option>
+          <option value="5">B2. 망남 마을학교</option>
+          <option value="6">B3. 생산자 주도 유통체계</option>
+        </select>
+
+        <label for="rContent">보고 내용 *</label>
+        <textarea id="rContent" placeholder="사업 결과보고 내용을 작성하세요.&#10;&#10;- 추진 개요 (일시, 장소, 참여 인원)&#10;- 주요 내용&#10;- 성과 및 향후 계획"></textarea>
+
+        <label>사진 첨부</label>
+        <div class="photo-zone" onclick="document.getElementById('rFiles').click()">
+          📷 클릭해서 사진 선택 (여러 장 가능, 장당 5MB 이하)
+        </div>
+        <input type="file" id="rFiles" accept="image/*" multiple style="display:none" onchange="uploadPhotos(this.files)">
+        <div class="photo-grid" id="photoGrid"></div>
+
+        <!-- ── AI 검수 ── -->
+        <div class="step-h"><span class="n">2</span><b>AI 검수</b><small>오탈자·비문·내용 점검 — 게시 전 필수</small></div>
+        <div class="ai-box">
+          <div class="ai-head">
+            <h3>🤖 AI 검수 — 오탈자·비문·내용 점검</h3>
+            <button class="ai-btn" id="aiBtn" onclick="runAiReview()">AI 검수 실행</button>
+          </div>
+          <div class="ai-result" id="aiResult">
+            <div class="ai-cat"><b>✏️ 오탈자</b><div id="aiTypos" class="none">—</div></div>
+            <div class="ai-cat"><b>📝 비문·어색한 문장</b><div id="aiGrammar" class="none">—</div></div>
+            <div class="ai-cat"><b>⚠️ 내용상 문제점</b><div id="aiContent" class="none">—</div></div>
+            <button class="ai-apply" id="aiApply" onclick="applyAiFix()">수정본 본문에 적용</button>
+            <div class="ai-note" id="aiNote"></div>
+          </div>
+        </div>
+
+        <div class="step-h"><span class="n">3</span><b>저장·게시</b><small>임시저장은 언제나 가능, 게시는 AI 검수 후</small></div>
+        <div class="actions">
+          <button class="btn-draft" id="draftBtn" onclick="saveReport('draft')">임시저장</button>
+          <button class="btn-publish" id="pubBtn" onclick="saveReport('published')" disabled>사이트에 게시</button>
+        </div>
+        <div class="lock-hint on" id="lockHint">🔒 [사이트에 게시]는 ② AI 검수를 실행한 뒤에 열립니다.</div>
+        <div class="msg" id="saveMsg"></div>
+      </div>
+
+      <!-- ── 작성한 보고서 목록 ── -->
+      <h2 class="sec">작성한 보고서</h2>
+      <p class="sec-sub">임시저장 글은 공개 사이트에 보이지 않습니다. 게시 글을 누르면 수정할 수 있습니다.</p>
+      <div class="rep-list" id="repList"><div class="rep-empty">불러오는 중...</div></div>
+
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+var SB_URL = 'https://gklecgujcoznxyvywnyu.supabase.co';
+var SB_KEY = 'sb_publishable_gedQpfHqmnd1hlGNnrglLw_n5b3f3YN';
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+var SUBPROJECTS = {
+  0:'일반', 1:'A1. 교육문화스테이션 조성', 2:'A2. 망남활력스테이션 조성',
+  3:'A3. 어항시설 정비', 4:'B1. 망남 건강관리실', 5:'B2. 망남 마을학교', 6:'B3. 생산자 주도 유통체계'
+};
+
+var me = null;          // 로그인 사용자 email
+var editingId = null;   // 수정 중인 보고서 id (null = 새 글)
+var photoUrls = [];     // 업로드된 사진 URL 목록
+var aiFixedText = null; // AI가 제안한 수정본
+var aiReviewed = false; // AI 검수 실행 여부 (게시 잠금 해제 조건)
+
+/* 게시 버튼 잠금/해제 */
+function setPublishLock(locked, hintText){
+  document.getElementById('pubBtn').disabled = locked;
+  var h = document.getElementById('lockHint');
+  h.classList.toggle('on', locked);
+  if(locked && hintText) h.textContent = hintText;
+}
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(iso){
+  var d = new Date(iso);
+  return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate() + '.';
+}
+function showMsg(ok, text){
+  var m = document.getElementById('saveMsg');
+  m.className = ok ? 'msg ok' : 'msg bad';
+  m.textContent = text;
+}
+
+/* ── 세션 가드 (로그인 + 승인회원만) ── */
+async function init(){
+  var res = await sb.auth.getSession();
+  var session = res.data ? res.data.session : null;
+  if(!session || !session.user){
+    document.getElementById('guard').style.display = 'block';
+    return;
+  }
+  var email = session.user.email;
+  var adm = await sb.rpc('is_admin');
+  var approved = (adm.data === true);
+  if(!approved){
+    var row = await sb.from('mn_members').select('approved').eq('email', email).maybeSingle();
+    approved = !!(row.data && row.data.approved);
+  }
+  if(!approved){
+    await sb.auth.signOut();
+    document.getElementById('guard').style.display = 'block';
+    return;
+  }
+  me = email;
+  document.getElementById('whoami').textContent = me;
+  document.getElementById('app').style.display = 'block';
+  loadList();
+}
+
+// 본문이 수정되면 AI 검수를 다시 요구
+document.getElementById('rContent').addEventListener('input', function(){
+  if(aiReviewed){
+    aiReviewed = false;
+    setPublishLock(true, '🔒 본문이 수정되었습니다. ② AI 검수를 다시 실행하면 게시할 수 있습니다.');
+  }
+});
+
+/* ── 사진 업로드 (mn-photos 버킷) ── */
+async function uploadPhotos(files){
+  var grid = document.getElementById('photoGrid');
+  for(var i = 0; i < files.length; i++){
+    var f = files[i];
+    if(f.size > 5*1024*1024){ alert(f.name + ' — 5MB를 넘어 건너뜁니다.'); continue; }
+    var ext = (f.name.split('.').pop() || 'jpg').toLowerCase();
+    var path = 'reports/' + Date.now() + '-' + Math.floor(Math.random()*1e6) + '.' + ext;
+    var ph = document.createElement('div');
+    ph.className = 'ph'; ph.innerHTML = '<div class="uploading">업로드 중...</div>';
+    grid.appendChild(ph);
+    var up = await sb.storage.from('mn-photos').upload(path, f);
+    if(up.error){ ph.remove(); alert(f.name + ' 업로드 실패: ' + up.error.message); continue; }
+    var pub = sb.storage.from('mn-photos').getPublicUrl(path);
+    var url = pub.data.publicUrl;
+    photoUrls.push(url);
+    renderPhotos();
+  }
+  document.getElementById('rFiles').value = '';
+}
+function renderPhotos(){
+  var grid = document.getElementById('photoGrid');
+  grid.innerHTML = photoUrls.map(function(u, i){
+    return '<div class="ph"><img src="' + esc(u) + '" alt="첨부사진">'
+      + '<button class="rm" onclick="removePhoto(' + i + ')" title="빼기">✕</button></div>';
+  }).join('');
+}
+function removePhoto(i){
+  photoUrls.splice(i, 1);
+  renderPhotos();
+}
+
+/* ══════════════════════════════════════════════════════════
+   AI 검수 — 현재는 UI만 완성된 상태 (엔드포인트 연결 예정)
+   연결 방법: 아래 callAiApi()에서 실제 API를 호출해
+   { typos:[], grammar:[], issues:[], fixedText:'...' } 형태로
+   반환하도록 바꾸면 나머지는 그대로 작동한다.
+   ══════════════════════════════════════════════════════════ */
+async function callAiApi(text){
+  // TODO: AI 엔드포인트 연결 (Supabase Edge Function 또는 지미 /api/ai)
+  return { ready: false };
+}
+
+async function runAiReview(){
+  var text = document.getElementById('rContent').value.trim();
+  if(!text){ alert('먼저 보고 내용을 작성해 주세요.'); return; }
+  var btn = document.getElementById('aiBtn');
+  btn.disabled = true; btn.textContent = '검수 중...';
+  var r = await callAiApi(text);
+  btn.disabled = false; btn.textContent = 'AI 검수 실행';
+  document.getElementById('aiResult').classList.add('on');
+  aiReviewed = true;
+  setPublishLock(false);
+  if(!r || r.ready === false){
+    document.getElementById('aiTypos').innerHTML = '<span class="none">—</span>';
+    document.getElementById('aiGrammar').innerHTML = '<span class="none">—</span>';
+    document.getElementById('aiContent').innerHTML = '<span class="none">—</span>';
+    document.getElementById('aiNote').textContent = 'ℹ️ AI 자동검수는 준비 중입니다(AI 연결 후 이 자리에서 오탈자·비문·내용 문제를 찾아드립니다). 내용을 직접 확인했다면 ③에서 게시할 수 있습니다.';
+    return;
+  }
+  function fill(id, arr){
+    var el = document.getElementById(id);
+    el.innerHTML = (arr && arr.length)
+      ? '<ul>' + arr.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'
+      : '<span class="none">발견된 문제가 없습니다 ✓</span>';
+  }
+  fill('aiTypos', r.typos);
+  fill('aiGrammar', r.grammar);
+  fill('aiContent', r.issues);
+  aiFixedText = r.fixedText || null;
+  document.getElementById('aiApply').classList.toggle('on', !!aiFixedText);
+  document.getElementById('aiNote').textContent = aiFixedText ? '수정본을 확인한 뒤 [수정본 본문에 적용]을 누르면 본문이 교체됩니다.' : '';
+}
+
+function applyAiFix(){
+  if(!aiFixedText) return;
+  document.getElementById('rContent').value = aiFixedText;
+  document.getElementById('aiNote').textContent = '✅ 수정본이 본문에 적용되었습니다. 확인 후 저장하세요.';
+}
+
+/* ── 저장 (임시저장 draft / 게시 published) ── */
+async function saveReport(status){
+  var title = document.getElementById('rTitle').value.trim();
+  var content = document.getElementById('rContent').value.trim();
+  var subproject = parseInt(document.getElementById('rSub').value, 10);
+  if(!title || !content){ showMsg(false, '제목과 보고 내용을 입력해 주세요.'); return; }
+  if(status === 'published' && !aiReviewed){ showMsg(false, '게시 전에 ② AI 검수를 먼저 실행해 주세요.'); return; }
+  var dBtn = document.getElementById('draftBtn'), pBtn = document.getElementById('pubBtn');
+  dBtn.disabled = true; pBtn.disabled = true;
+  var row = { title: title, content: content, subproject: subproject, photos: photoUrls, status: status, author_email: me };
+  var res;
+  if(editingId){
+    res = await sb.from('mn_reports').update(row).eq('id', editingId);
+  }else{
+    res = await sb.from('mn_reports').insert(row);
+  }
+  dBtn.disabled = false; pBtn.disabled = false;
+  if(res.error){ showMsg(false, '저장 실패: ' + res.error.message); return; }
+  showMsg(true, status === 'published'
+    ? '✅ 게시 완료! 공개 사이트 "사업 소식"에 올라갔습니다.'
+    : '💾 임시저장 완료. 목록에서 다시 열어 이어서 작성할 수 있습니다.');
+  resetForm();
+  loadList();
+}
+
+function resetForm(){
+  editingId = null;
+  photoUrls = [];
+  aiFixedText = null;
+  aiReviewed = false;
+  setPublishLock(true, '🔒 [사이트에 게시]는 ② AI 검수를 실행한 뒤에 열립니다.');
+  document.getElementById('formTitle').textContent = '새 결과보고 작성';
+  document.getElementById('rTitle').value = '';
+  document.getElementById('rContent').value = '';
+  document.getElementById('rSub').value = '0';
+  renderPhotos();
+  document.getElementById('aiResult').classList.remove('on');
+  document.getElementById('aiApply').classList.remove('on');
+}
+
+/* ── 목록 / 수정 / 삭제 ── */
+async function loadList(){
+  var box = document.getElementById('repList');
+  var res = await sb.from('mn_reports').select('*').order('created_at',{ascending:false});
+  if(res.error){ box.innerHTML = '<div class="rep-empty">목록을 불러오지 못했습니다.</div>'; return; }
+  var rows = res.data || [];
+  window._reports = rows;
+  if(!rows.length){ box.innerHTML = '<div class="rep-empty">아직 작성한 보고서가 없습니다.</div>'; return; }
+  box.innerHTML = rows.map(function(r, i){
+    var pub = r.status === 'published';
+    return '<div class="rep-item">'
+      + '<span class="st ' + (pub?'pub':'dft') + '">' + (pub?'게시됨':'임시저장') + '</span>'
+      + '<span class="t">' + esc(r.title) + '</span>'
+      + '<span class="d">' + esc(SUBPROJECTS[r.subproject]||'일반') + ' · ' + fmtDate(r.created_at) + '</span>'
+      + '<button onclick="editReport(' + i + ')">열기</button>'
+      + '<button class="danger" onclick="delReport(' + r.id + ')">삭제</button>'
+      + '</div>';
+  }).join('');
+}
+
+function editReport(i){
+  var r = window._reports[i]; if(!r) return;
+  editingId = r.id;
+  aiReviewed = false;
+  setPublishLock(true, '🔒 기존 글을 불러왔습니다. 게시하려면 ② AI 검수를 실행하세요.');
+  photoUrls = Array.isArray(r.photos) ? r.photos.slice() : [];
+  document.getElementById('formTitle').textContent = '보고서 수정 — #' + r.id;
+  document.getElementById('rTitle').value = r.title;
+  document.getElementById('rContent').value = r.content;
+  document.getElementById('rSub').value = String(r.subproject || 0);
+  renderPhotos();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function delReport(id){
+  if(!confirm('이 보고서를 삭제할까요? 게시된 글이면 공개 사이트에서도 내려갑니다.')) return;
+  var res = await sb.from('mn_reports').delete().eq('id', id);
+  if(res.error){ alert('삭제 실패: ' + res.error.message); return; }
+  if(editingId === id) resetForm();
+  loadList();
+}
+
+init();
+</script>
+
+<!-- ── 개선의견 위젯 (사이트 테스트용) ── -->
+<style>
+#fbBtn{position:fixed;bottom:18px;right:18px;z-index:90;background:#e8a13c;color:#3a2a0d;border:none;border-radius:999px;padding:12px 18px;font-weight:800;font-size:.88rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:inherit}
+#fbPanel{display:none;position:fixed;bottom:70px;right:18px;z-index:90;width:300px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#fbPanel.on{display:block}
+#fbPanel h4{color:#1b3a5c;font-size:.92rem;margin-bottom:8px}
+#fbPanel textarea{width:100%;min-height:90px;border:1px solid #e3ded3;border-radius:9px;padding:9px 11px;font-size:.86rem;font-family:inherit;background:#fbfaf7;resize:vertical}
+#fbPanel button{margin-top:8px;width:100%;background:#1b3a5c;color:#fff;border:none;border-radius:9px;padding:10px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit}
+#fbMsg{font-size:.78rem;margin-top:6px;display:none}
+</style>
+<div id="fbPanel">
+  <h4>💬 이 페이지 개선의견</h4>
+  <textarea id="fbText" placeholder="불편한 점, 개선 아이디어를 자유롭게 적어주세요" maxlength="500"></textarea>
+  <button onclick="sendPageFeedback()">보내기</button>
+  <div id="fbMsg"></div>
+</div>
+<button id="fbBtn" onclick="document.getElementById('fbPanel').classList.toggle('on')">💬 개선의견</button>
+<script>
+async function sendPageFeedback(){
+  var t = document.getElementById('fbText').value.trim();
+  var m = document.getElementById('fbMsg');
+  m.style.display = 'block';
+  if(!t){ m.style.color = '#c0504d'; m.textContent = '내용을 입력해 주세요.'; return; }
+  var ses = await sb.auth.getSession();
+  var email = (ses.data && ses.data.session) ? ses.data.session.user.email : null;
+  var res = await sb.from('mn_feedback').insert({ page: location.pathname, opinion: t, author_email: email });
+  if(res.error){ m.style.color = '#c0504d'; m.textContent = '전송 실패: ' + res.error.message; return; }
+  m.style.color = '#2e8b57'; m.textContent = '✅ 의견이 접수되었습니다. 감사합니다!';
+  document.getElementById('fbText').value = '';
+}
+</script>
+</body>
+</html>

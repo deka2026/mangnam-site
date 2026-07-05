@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>망남항 어촌신활력증진사업</title>
+<meta name="description" content="완도군 망남항 어촌신활력증진사업(해양수산부, 2023~2026) — 사업 소개, 추진 소식, 문의">
+<style>
+  :root{
+    --navy:#1b3a5c; --navy-dark:#122a44; --sea:#2e7fb0; --sand:#f6f3ec;
+    --ink:#22303c; --sub:#5b6b7a; --line:#e3ded3; --card:#ffffff;
+    --accent:#e8a13c; --ok:#2e8b57; --bad:#c0504d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--sand);color:var(--ink);line-height:1.65;word-break:keep-all}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  /* ── 상단바 ── */
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:800;font-size:1.1rem;letter-spacing:-.02em}
+  .brand small{font-weight:400;opacity:.75;margin-left:8px;font-size:.78rem}
+  nav{display:flex;gap:4px}
+  nav a{padding:8px 14px;border-radius:8px;font-size:.92rem;opacity:.9}
+  nav a:hover{background:rgba(255,255,255,.12);opacity:1}
+  nav a.admin{border:1px solid rgba(255,255,255,.35);font-size:.85rem}
+
+  /* ── 소개 박스 ── */
+  .hero{padding:52px 0 44px;background:linear-gradient(160deg,var(--navy) 0%,var(--sea) 100%);color:#fff}
+  .hero-box{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:34px 36px;backdrop-filter:blur(4px)}
+  .hero-box .tag{display:inline-block;background:var(--accent);color:#3a2a0d;font-weight:700;font-size:.78rem;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+  .hero-box h1{font-size:1.85rem;letter-spacing:-.02em;margin-bottom:12px;line-height:1.35}
+  .hero-box p{opacity:.94;font-size:1.0rem;max-width:640px}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+  .hero-meta span{background:rgba(255,255,255,.14);border-radius:8px;padding:6px 12px;font-size:.82rem}
+
+  /* ── 섹션 공통 ── */
+  section{padding:48px 0}
+  h2.sec{font-size:1.35rem;color:var(--navy);margin-bottom:6px;letter-spacing:-.02em}
+  p.sec-sub{color:var(--sub);font-size:.9rem;margin-bottom:22px}
+
+  /* ── 추진전략 ── */
+  .strat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .strat-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .strat-card .icon{font-size:1.6rem}
+  .strat-card h3{color:var(--navy);font-size:1.05rem;margin:8px 0 4px;letter-spacing:-.01em}
+  .strat-card p{font-size:.85rem;color:var(--sub);margin-bottom:12px}
+  .strat-card ul{list-style:none}
+  .strat-card li{font-size:.85rem;padding:7px 0;border-top:1px dashed var(--line);display:flex;gap:8px;align-items:baseline}
+  .strat-card li .code{flex-shrink:0;font-size:.7rem;font-weight:800;color:#fff;background:var(--sea);border-radius:6px;padding:2px 7px}
+  .strat-card li .code.hw{background:var(--navy)}
+  .facility{margin-top:22px;background:var(--navy);color:#fff;border-radius:14px;padding:20px 24px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;font-size:.88rem}
+  .facility b{color:var(--accent)}
+
+  /* ── 블로그 게시판 ── */
+  .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+  .post{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column}
+  .post:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(27,58,92,.12)}
+  .post .thumb{height:170px;background:#dfe8ef center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#9fb2c1;font-size:2rem}
+  .post .body{padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;gap:8px}
+  .post .badge{align-self:flex-start;font-size:.72rem;font-weight:700;color:var(--sea);background:#e8f2f8;padding:3px 10px;border-radius:999px}
+  .post h3{font-size:1.02rem;line-height:1.4;letter-spacing:-.01em}
+  .post .snippet{font-size:.85rem;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .post .date{margin-top:auto;font-size:.78rem;color:#98a4af}
+  .empty{grid-column:1/-1;text-align:center;color:var(--sub);background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:48px 20px}
+
+  /* ── 게시글 상세 모달 ── */
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(15,30,45,.55);z-index:100;padding:24px;overflow-y:auto}
+  .modal-bg.on{display:flex;align-items:flex-start;justify-content:center}
+  .modal{background:#fff;border-radius:16px;max-width:720px;width:100%;margin:24px auto;padding:32px 34px;position:relative}
+  .modal .close{position:absolute;top:14px;right:16px;border:none;background:#eef1f4;width:34px;height:34px;border-radius:50%;font-size:1rem;cursor:pointer;color:var(--sub)}
+  .modal .badge{font-size:.75rem;font-weight:700;color:var(--sea);background:#e8f2f8;padding:3px 10px;border-radius:999px}
+  .modal h3{font-size:1.4rem;margin:10px 0 4px;letter-spacing:-.02em;line-height:1.4}
+  .modal .date{font-size:.82rem;color:#98a4af;margin-bottom:18px}
+  .modal .content{white-space:pre-wrap;font-size:.96rem;color:var(--ink)}
+  .modal .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:20px}
+  .modal .photos img{width:100%;border-radius:10px;display:block}
+
+  /* ── 문의 ── */
+  .inquiry{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:30px 32px;max-width:640px}
+  .inquiry label{display:block;font-size:.85rem;font-weight:700;color:var(--navy);margin:14px 0 6px}
+  .inquiry input,.inquiry textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:.95rem;font-family:inherit;background:#fbfaf7}
+  .inquiry input:focus,.inquiry textarea:focus{outline:2px solid var(--sea);border-color:transparent}
+  .inquiry textarea{min-height:110px;resize:vertical}
+  .inquiry button{margin-top:20px;width:100%;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:14px;font-size:1rem;font-weight:700;cursor:pointer}
+  .inquiry button:hover{background:var(--navy-dark)}
+  .inquiry button:disabled{opacity:.55;cursor:wait}
+  .msg{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:.9rem;display:none}
+  .msg.ok{display:block;background:#e9f6ee;color:var(--ok)}
+  .msg.bad{display:block;background:#fbeeed;color:var(--bad)}
+
+  footer{background:var(--navy-dark);color:rgba(255,255,255,.7);padding:28px 0;font-size:.84rem;margin-top:20px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  @media(max-width:640px){
+    .hero-box{padding:26px 22px}
+    .hero-box h1{font-size:1.45rem}
+    .brand small{display:none}
+    nav a{padding:8px 10px;font-size:.85rem}
+    .modal{padding:24px 20px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="#top">망남항 어촌신활력증진사업 <small>완도 망남마을</small></a>
+    <nav>
+      <a href="#strategy">추진전략</a>
+      <a href="#board">사업소식</a>
+      <a href="#inquiry">문의</a>
+      <a class="admin" href="admin.html">로그인</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── ① 사업 소개 박스 ── -->
+<div class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-box">
+      <span class="tag">해양수산부 어촌신활력증진사업</span>
+      <h1>전복의 마을 망남,<br>머물고 싶은 어촌으로 되살아나다</h1>
+      <p>
+        망남항 어촌신활력증진사업은 전복양식의 선도지인 완도 망남마을에서
+        교육·보건 등 생활서비스 공백을 해소하고, 생산자 주도의 전복 유통구조를
+        만들며, 안전한 어항 환경을 조성하여 주민이 계속 머물고 싶은
+        지속가능한 어촌 모델을 만들어가는 사업입니다.
+        추진 소식을 이곳에서 투명하게 공유합니다.
+      </p>
+      <div class="hero-meta">
+        <span>📍 전남광주통합특별시 완도군 완도읍 망남리(망남항)</span>
+        <span>🗓 2023 ~ 2026 (4개년)</span>
+        <span>💰 총사업비 92.1억원 (국비 70%)</span>
+        <span>🤝 시행 완도군 · 운영(앵커조직) 사회혁신교육원</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 추진전략: 3대 분야 · 단위사업 6개 ── -->
+<section id="strategy">
+  <div class="wrap">
+    <h2 class="sec">추진전략</h2>
+    <p class="sec-sub">3대 분야, 단위사업 6개로 추진합니다. (망남항 어촌신활력증진사업 기본계획, 2025. 11.)</p>
+    <div class="strat">
+      <div class="strat-card">
+        <div class="icon">🏫</div>
+        <h3>생활서비스 개선</h3>
+        <p>교육·보건 사각지대를 해소하는 생활서비스 거점 구축</p>
+        <ul>
+          <li><span class="code hw">A1</span>교육문화스테이션 조성 (특산품판매장 리모델링)</li>
+          <li><span class="code">B1</span>망남 건강관리실 운영 — 어민·고령층 맞춤 보건서비스</li>
+          <li><span class="code">B2</span>망남 마을학교 운영 — 아동·청소년 교육과 성인 평생교육</li>
+        </ul>
+      </div>
+      <div class="strat-card">
+        <div class="icon">🦪</div>
+        <h3>경제활력 창출</h3>
+        <p>전복산업 6차산업화와 생산자 주도 유통구조 구축</p>
+        <ul>
+          <li><span class="code hw">A2</span>망남활력스테이션 조성 (공동작업장·어민다목적공간 신축)</li>
+          <li><span class="code">B3</span>생산자 주도 유통체계 구축 — 망남전복 판로개척·브랜딩·가공품 개발</li>
+        </ul>
+      </div>
+      <div class="strat-card">
+        <div class="icon">⚓</div>
+        <h3>정주환경 개선</h3>
+        <p>안전하고 효율적인 어업환경 조성</p>
+        <ul>
+          <li><span class="code hw">A3</span>어항시설 정비 — 물양장·방파제 안전시설 정비, 방파제 확장, 계류시설 개선</li>
+        </ul>
+      </div>
+    </div>
+    <div class="facility">
+      <span>🏠 <b>거점시설 3개소</b></span>
+      <span>교육문화스테이션 — 교육·문화 거점</span>
+      <span>망남활력스테이션 — 경제생태계 거점</span>
+      <span>망남리복지센터 — 돌봄스테이션(고령층 보건)</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── ② 사업 소식 게시판 ── -->
+<section id="board">
+  <div class="wrap">
+    <h2 class="sec">사업 소식</h2>
+    <p class="sec-sub">추진한 사업들의 결과를 게시판으로 소개합니다.</p>
+    <div class="board" id="boardGrid">
+      <div class="empty">게시글을 불러오는 중...</div>
+    </div>
+  </div>
+</section>
+
+<!-- 게시글 상세 모달 -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">✕</button>
+    <span class="badge" id="mBadge"></span>
+    <h3 id="mTitle"></h3>
+    <div class="date" id="mDate"></div>
+    <div class="content" id="mContent"></div>
+    <div class="photos" id="mPhotos"></div>
+  </div>
+</div>
+
+<!-- ── ③ 문의 입력창 ── -->
+<section id="inquiry" style="background:#efe9dd">
+  <div class="wrap">
+    <h2 class="sec">사업 문의</h2>
+    <p class="sec-sub">망남 신활력증진사업에 대해 궁금한 점을 남겨주세요. 담당자가 연락드립니다.</p>
+    <div class="inquiry">
+      <label for="qName">문의자 *</label>
+      <input id="qName" type="text" placeholder="이름을 입력해 주세요" maxlength="30">
+      <label for="qContact">연락처 *</label>
+      <input id="qContact" type="text" placeholder="전화번호 또는 이메일" maxlength="60">
+      <label for="qMsg">문의 내용</label>
+      <textarea id="qMsg" placeholder="문의하실 내용을 적어주세요 (선택)" maxlength="1000"></textarea>
+      <button id="qBtn" onclick="sendInquiry()">문의 보내기</button>
+      <div class="msg" id="qResult"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>ⓒ 사회혁신교육원 사회적협동조합 · 망남 신활력증진사업</div>
+    <div><a href="https://sakyowon.poomasi.org" style="text-decoration:underline">사회혁신교육원 홈페이지</a></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+var SB_URL = 'https://gklecgujcoznxyvywnyu.supabase.co';
+var SB_KEY = 'sb_publishable_gedQpfHqmnd1hlGNnrglLw_n5b3f3YN';
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+/* 단위사업 6개 (기본계획 2025.11 기준) — 이름 바꾸면 전체 반영 */
+var SUBPROJECTS = {
+  0:'일반',
+  1:'A1. 교육문화스테이션 조성',
+  2:'A2. 망남활력스테이션 조성',
+  3:'A3. 어항시설 정비',
+  4:'B1. 망남 건강관리실',
+  5:'B2. 망남 마을학교',
+  6:'B3. 생산자 주도 유통체계'
+};
+
+var posts = [];
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(iso){
+  var d = new Date(iso);
+  return d.getFullYear() + '. ' + (d.getMonth()+1) + '. ' + d.getDate() + '.';
+}
+
+/* ── 게시판 불러오기 ── */
+async function loadBoard(){
+  var grid = document.getElementById('boardGrid');
+  try{
+    var res = await sb.from('mn_reports').select('*')
+      .eq('status','published').order('created_at',{ascending:false});
+    if(res.error) throw res.error;
+    posts = res.data || [];
+    if(!posts.length){
+      grid.innerHTML = '<div class="empty">아직 등록된 소식이 없습니다. 첫 소식을 준비 중입니다!</div>';
+      return;
+    }
+    grid.innerHTML = posts.map(function(p, i){
+      var photos = Array.isArray(p.photos) ? p.photos : [];
+      var thumb = photos.length
+        ? '<div class="thumb" style="background-image:url(\'' + esc(photos[0]) + '\')"></div>'
+        : '<div class="thumb">🌊</div>';
+      return '<article class="post" onclick="openModal(' + i + ')">'
+        + thumb
+        + '<div class="body">'
+        + '<span class="badge">' + esc(SUBPROJECTS[p.subproject] || '일반') + '</span>'
+        + '<h3>' + esc(p.title) + '</h3>'
+        + '<div class="snippet">' + esc(p.content) + '</div>'
+        + '<div class="date">' + fmtDate(p.created_at) + '</div>'
+        + '</div></article>';
+    }).join('');
+  }catch(e){
+    grid.innerHTML = '<div class="empty">소식을 불러오지 못했습니다. 잠시 후 새로고침 해주세요.</div>';
+  }
+}
+
+/* ── 상세 모달 ── */
+function openModal(i){
+  var p = posts[i]; if(!p) return;
+  document.getElementById('mBadge').textContent = SUBPROJECTS[p.subproject] || '일반';
+  document.getElementById('mTitle').textContent = p.title;
+  document.getElementById('mDate').textContent = fmtDate(p.created_at);
+  document.getElementById('mContent').textContent = p.content;
+  var photos = Array.isArray(p.photos) ? p.photos : [];
+  document.getElementById('mPhotos').innerHTML = photos.map(function(u){
+    return '<img src="' + esc(u) + '" alt="사업 사진" loading="lazy">';
+  }).join('');
+  document.getElementById('modalBg').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('on');
+  document.body.style.overflow = '';
+}
+document.getElementById('modalBg').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+/* ── 문의 보내기 ── */
+async function sendInquiry(){
+  var name = document.getElementById('qName').value.trim();
+  var contact = document.getElementById('qContact').value.trim();
+  var msg = document.getElementById('qMsg').value.trim();
+  var out = document.getElementById('qResult');
+  var btn = document.getElementById('qBtn');
+  out.className = 'msg';
+  if(!name || !contact){
+    out.className = 'msg bad';
+    out.textContent = '문의자와 연락처를 모두 입력해 주세요.';
+    return;
+  }
+  btn.disabled = true; btn.textContent = '보내는 중...';
+  try{
+    var res = await sb.from('mn_inquiries').insert({ name: name, contact: contact, message: msg });
+    if(res.error) throw res.error;
+    out.className = 'msg ok';
+    out.textContent = '문의가 접수되었습니다. 빠른 시일 내에 연락드리겠습니다. 감사합니다!';
+    document.getElementById('qName').value = '';
+    document.getElementById('qContact').value = '';
+    document.getElementById('qMsg').value = '';
+  }catch(e){
+    out.className = 'msg bad';
+    out.textContent = '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+  }
+  btn.disabled = false; btn.textContent = '문의 보내기';
+}
+
+loadBoard();
+</script>
+</body>
+</html>
