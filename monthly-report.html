@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>월간보고 취합 — 망남항 어촌신활력증진사업</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#1b3a5c; --navy-dark:#122a44; --sea:#2e7fb0; --sand:#f6f3ec;
+    --ink:#22303c; --sub:#5b6b7a; --line:#e3ded3; --card:#ffffff;
+    --accent:#e8a13c; --ok:#2e8b57; --bad:#c0504d; --violet:#6b5ca5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--sand);color:var(--ink);line-height:1.65;word-break:keep-all}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:800;font-size:1.05rem}
+  .brand small{font-weight:400;opacity:.75;margin-left:8px;font-size:.78rem}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .top-actions .who{font-size:.82rem;opacity:.85}
+  .top-actions a{border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 13px;border-radius:8px;font-size:.85rem}
+  .top-actions a:hover{background:rgba(255,255,255,.12)}
+
+  main{padding:38px 0 64px}
+  h2.sec{font-size:1.25rem;color:var(--navy);margin-bottom:6px;letter-spacing:-.02em}
+  p.sec-sub{color:var(--sub);font-size:.87rem;margin-bottom:18px}
+
+  .guard{max-width:460px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px;text-align:center}
+  .guard a{display:inline-block;margin-top:16px;background:var(--navy);color:#fff;padding:11px 22px;border-radius:10px;font-weight:700}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;margin-bottom:26px}
+  label{display:block;font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:6px}
+  select{border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:.95rem;font-family:inherit;background:#fbfaf7;width:100%}
+  select:focus{outline:2px solid var(--sea);border-color:transparent}
+  .ym-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+  .ym-row > div{flex:1;min-width:120px}
+
+  /* 제출 현황 칩 */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .chip{font-size:.8rem;font-weight:700;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fbfaf7;color:var(--sub)}
+  .chip.final{background:#e9f6ee;color:var(--ok);border-color:#cde8d8}
+  .chip.temp{background:#fdf3e3;color:#a06b12;border-color:#f2e3c2}
+  .chip.none{background:#f4f1ea;color:#98a4af}
+
+  /* 취합 카드 */
+  .agg-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin-bottom:14px}
+  .agg-card h3{color:var(--navy);font-size:1rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .agg-card h3 .st{font-size:.7rem;font-weight:800;padding:3px 10px;border-radius:999px}
+  .agg-card h3 .st.final{background:#e9f6ee;color:var(--ok)}
+  .agg-card h3 .st.temp{background:#fdf3e3;color:#a06b12}
+  .agg-card h3 .st.none{background:#eef1f4;color:var(--sub)}
+  .agg-card dl{margin-top:10px}
+  .agg-card dt{font-size:.78rem;font-weight:700;color:var(--sea);margin-top:10px}
+  .agg-card dd{font-size:.88rem;white-space:pre-wrap;margin-left:0;color:var(--ink)}
+  .agg-card .empty-note{font-size:.85rem;color:#98a4af;margin-top:8px}
+
+  /* AI 요약 */
+  .ai-box{border:1.5px solid var(--violet);border-radius:12px;padding:18px 20px;margin-top:6px;background:#f7f5fc;display:none}
+  .ai-box.on{display:block}
+  .ai-box h3{color:var(--violet);font-size:.95rem;margin-bottom:8px}
+  .ai-box .body{font-size:.88rem;white-space:pre-wrap}
+
+  .actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .actions button{flex:1;min-width:200px;border:none;border-radius:10px;padding:14px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn-hwpx{background:var(--navy);color:#fff}
+  .btn-hwpx:hover{background:var(--navy-dark)}
+  .btn-ai{background:var(--violet);color:#fff}
+  .btn-ai:hover{opacity:.9}
+  .actions button:disabled{opacity:.5;cursor:wait}
+  .msg{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:.88rem;display:none}
+  .msg.ok{display:block;background:#e9f6ee;color:var(--ok)}
+  .msg.bad{display:block;background:#fbeeed;color:var(--bad)}
+  .msg.info{display:block;background:#eef3f8;color:var(--sea)}
+
+  @media(max-width:640px){ .panel{padding:20px 18px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="admin.html">월간보고 취합 <small>단위사업·개인 실적 → 한글 보고서 초안</small></a>
+    <div class="top-actions">
+      <span class="who" id="whoami"></span>
+      <a href="admin.html">← 업무 메뉴</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="guard" id="guard" style="display:none">
+      <h2 style="color:var(--navy)">로그인이 필요합니다</h2>
+      <p style="font-size:.88rem;color:var(--sub);margin-top:8px">월간보고 취합은 담당자 로그인 후 이용할 수 있습니다.</p>
+      <a href="admin.html">로그인 하러 가기</a>
+    </div>
+
+    <div id="app" style="display:none">
+
+      <div class="panel">
+        <h2 class="sec">월 선택 · 제출 현황</h2>
+        <p class="sec-sub">단위사업 6개와 개인별 실적을 자동으로 모아 월간보고서 초안(한글파일)을 만듭니다. 최종저장(제출)된 기록이 우선 반영됩니다.</p>
+        <div class="ym-row">
+          <div>
+            <label for="selYear">연도</label>
+            <select id="selYear" onchange="loadAll()"></select>
+          </div>
+          <div>
+            <label for="selMonth">월</label>
+            <select id="selMonth" onchange="loadAll()"></select>
+          </div>
+        </div>
+        <div class="chips" id="statusChips"></div>
+
+        <div class="actions">
+          <button class="btn-ai" id="aiBtn" onclick="makeAiSummary()">🤖 AI 종합요약 생성 (선택)</button>
+          <button class="btn-hwpx" id="dlBtn" onclick="downloadReport()">📥 한글(HWPX) 보고서 초안 다운로드</button>
+        </div>
+        <div class="msg" id="topMsg"></div>
+        <div class="ai-box" id="aiBox">
+          <h3>🤖 AI 종합요약 — 보고서 맨 앞에 들어갑니다 (초안이므로 검토 필수)</h3>
+          <div class="body" id="aiSummary"></div>
+        </div>
+      </div>
+
+      <h2 class="sec">단위사업별 취합 내용</h2>
+      <p class="sec-sub">아래 내용이 그대로 보고서 초안에 들어갑니다. 수정하려면 <a href="monthly-subproject.html" style="color:var(--sea);text-decoration:underline">단위사업 월간 실적</a>에서 해당 기록을 고치세요.</p>
+      <div id="subList"></div>
+
+      <h2 class="sec" style="margin-top:30px">개인별 실적</h2>
+      <p class="sec-sub">개인 실적은 보고서 부록(붙임)으로 들어갑니다.</p>
+      <div id="perList"></div>
+
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script src="hwpx-lib.js"></script>
+<script>
+var SB_URL = 'https://gklecgujcoznxyvywnyu.supabase.co';
+var SB_KEY = 'sb_publishable_gedQpfHqmnd1hlGNnrglLw_n5b3f3YN';
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+var SUBFULL = {
+  1:'A1. 교육문화스테이션 조성', 2:'A2. 망남활력스테이션 조성', 3:'A3. 어항시설 정비',
+  4:'B1. 망남 건강관리실', 5:'B2. 망남 마을학교', 6:'B3. 생산자 주도 유통체계'
+};
+var FIELD_LABELS = { work:'추진 내용', results:'실적 (정량·정성)', budget:'예산 집행 현황', plan:'다음 달 계획', notes:'특이사항·애로' };
+var PER_LABELS   = { work:'주요 추진 업무', results:'실적', plan:'다음 달 계획', notes:'특이사항' };
+
+var me = null;
+var subRows = {};   // subproject번호 → row
+var perRows = [];   // 개인 실적 row 목록
+var aiSummaryText = null;
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function showMsg(cls, text){
+  var m = document.getElementById('topMsg');
+  m.className = 'msg ' + cls; m.textContent = text;
+}
+
+/* ── 세션 가드 ── */
+async function init(){
+  var res = await sb.auth.getSession();
+  var session = res.data ? res.data.session : null;
+  if(!session || !session.user){ document.getElementById('guard').style.display='block'; return; }
+  var email = session.user.email;
+  var adm = await sb.rpc('is_admin');
+  var approved = (adm.data === true);
+  if(!approved){
+    var row = await sb.from('mn_members').select('approved').eq('email', email).maybeSingle();
+    approved = !!(row.data && row.data.approved);
+  }
+  if(!approved){ await sb.auth.signOut(); document.getElementById('guard').style.display='block'; return; }
+  me = email;
+  document.getElementById('whoami').textContent = me;
+  document.getElementById('app').style.display = 'block';
+
+  var now = new Date();
+  // 매월 초 취합은 보통 전달 보고 — 1~5일에는 전달을 기본 선택
+  var target = new Date(now.getFullYear(), now.getMonth() - (now.getDate() <= 5 ? 1 : 0), 1);
+  var ys = document.getElementById('selYear');
+  for(var y = 2023; y <= now.getFullYear()+1; y++){
+    ys.innerHTML += '<option value="'+y+'"'+(y===target.getFullYear()?' selected':'')+'>'+y+'년</option>';
+  }
+  var ms = document.getElementById('selMonth');
+  for(var m = 1; m <= 12; m++){
+    ms.innerHTML += '<option value="'+m+'"'+(m===target.getMonth()+1?' selected':'')+'>'+m+'월</option>';
+  }
+  loadAll();
+}
+
+function sel(){
+  return { y: parseInt(document.getElementById('selYear').value,10),
+           m: parseInt(document.getElementById('selMonth').value,10) };
+}
+
+/* ── 취합 로드 ── */
+async function loadAll(){
+  var s = sel();
+  aiSummaryText = null;
+  document.getElementById('aiBox').classList.remove('on');
+  document.getElementById('topMsg').className = 'msg';
+
+  var subRes = await sb.from('mn_monthly_subproject').select('*').eq('year', s.y).eq('month', s.m);
+  var perRes = await sb.from('mn_monthly_personal').select('*').eq('year', s.y).eq('month', s.m).order('user_name');
+  subRows = {};
+  (subRes.data || []).forEach(function(r){ subRows[r.subproject] = r; });
+  perRows = perRes.data || [];
+  renderChips();
+  renderSub();
+  renderPer();
+}
+
+function renderChips(){
+  var html = '';
+  for(var sp = 1; sp <= 6; sp++){
+    var r = subRows[sp];
+    var cls = r ? (r.status === 'final' ? 'final' : 'temp') : 'none';
+    var mark = r ? (r.status === 'final' ? '✓ 최종' : '△ 임시') : '✕ 누락';
+    html += '<span class="chip ' + cls + '">' + SUBFULL[sp].split('.')[0] + ' ' + mark + '</span>';
+  }
+  var finals = perRows.filter(function(r){ return r.status === 'final'; }).length;
+  html += '<span class="chip ' + (perRows.length ? 'final' : 'none') + '">개인 ' + perRows.length + '명 (최종 ' + finals + ')</span>';
+  document.getElementById('statusChips').innerHTML = html;
+}
+
+function fieldsHtml(content, labels){
+  var html = '';
+  Object.keys(labels).forEach(function(k){
+    if(content && content[k]){
+      html += '<dt>' + labels[k] + '</dt><dd>' + esc(content[k]) + '</dd>';
+    }
+  });
+  return html || '<div class="empty-note">기록된 내용이 없습니다.</div>';
+}
+
+function renderSub(){
+  var html = '';
+  for(var sp = 1; sp <= 6; sp++){
+    var r = subRows[sp];
+    var st = r ? (r.status === 'final' ? '<span class="st final">최종</span>' : '<span class="st temp">임시</span>') : '<span class="st none">누락</span>';
+    html += '<div class="agg-card"><h3>' + esc(SUBFULL[sp]) + ' ' + st + '</h3>'
+      + (r ? '<dl>' + fieldsHtml(r.content, FIELD_LABELS) + '</dl>' : '<div class="empty-note">이 달 기록이 아직 없습니다.</div>')
+      + '</div>';
+  }
+  document.getElementById('subList').innerHTML = html;
+}
+
+function renderPer(){
+  if(!perRows.length){
+    document.getElementById('perList').innerHTML = '<div class="agg-card"><div class="empty-note">이 달 개인 실적 기록이 없습니다.</div></div>';
+    return;
+  }
+  document.getElementById('perList').innerHTML = perRows.map(function(r){
+    var name = r.user_name || r.user_email;
+    var st = r.status === 'final' ? '<span class="st final">최종</span>' : '<span class="st temp">임시</span>';
+    return '<div class="agg-card"><h3>' + esc(name) + ' ' + st + '</h3><dl>' + fieldsHtml(r.content, PER_LABELS) + '</dl></div>';
+  }).join('');
+}
+
+/* ── 보고서 마크다운 조립 ── */
+function buildMarkdown(){
+  var s = sel();
+  var md = '';
+  if(aiSummaryText){
+    md += '## 종합 요약\n\n' + aiSummaryText + '\n\n';
+  }
+  md += '## 단위사업별 추진 실적\n\n';
+  for(var sp = 1; sp <= 6; sp++){
+    var r = subRows[sp];
+    md += '### ' + SUBFULL[sp] + (r && r.status !== 'final' ? ' (임시저장분)' : '') + '\n\n';
+    if(!r){ md += '이번 달 기록 없음\n\n'; continue; }
+    Object.keys(FIELD_LABELS).forEach(function(k){
+      if(r.content && r.content[k]) md += '**' + FIELD_LABELS[k] + '**\n\n' + r.content[k] + '\n\n';
+    });
+  }
+  if(perRows.length){
+    md += '## 붙임. 개인별 월간 실적\n\n';
+    md += '| 담당자 | 주요 추진 업무 | 실적 | 다음 달 계획 |\n|---|---|---|---|\n';
+    perRows.forEach(function(r){
+      var c = r.content || {};
+      var cell = function(v){ return String(v || '').replace(/\|/g,'／').replace(/\n/g,' '); };
+      md += '| ' + cell(r.user_name || r.user_email) + ' | ' + cell(c.work) + ' | ' + cell(c.results) + ' | ' + cell(c.plan) + ' |\n';
+    });
+    md += '\n';
+  }
+  md += '※ 본 문서는 사이트 월간 실적 기록을 자동 취합한 초안입니다. 제출 전 내용을 검토·보완하세요.\n';
+  return { title: s.y + '년 ' + s.m + '월 월간 실적보고', subtitle: '망남항 어촌신활력증진사업 · 앵커조직 사회혁신교육원 사회적협동조합', markdown: md };
+}
+
+/* ── 한글 파일 다운로드 ── */
+function downloadReport(){
+  var s = sel();
+  var hasAny = Object.keys(subRows).length || perRows.length;
+  if(!hasAny){ showMsg('bad', s.y + '년 ' + s.m + '월에는 취합할 기록이 없습니다.'); return; }
+  var doc = buildMarkdown();
+  downloadHwpx(doc, '월간실적보고_' + s.y + '-' + String(s.m).padStart(2,'0') + '.hwpx');
+  showMsg('ok', '✅ 한글 보고서 초안을 내려받았습니다. 한글 프로그램에서 열어 검토 후 제출하세요.');
+}
+
+/* ── AI 종합요약 (Edge Function 연결 — 미배포 시 안내만) ── */
+async function makeAiSummary(){
+  var s = sel();
+  if(!Object.keys(subRows).length){ showMsg('bad', '요약할 단위사업 기록이 없습니다.'); return; }
+  var btn = document.getElementById('aiBtn');
+  btn.disabled = true; btn.textContent = '요약 생성 중... (수십 초 걸릴 수 있음)';
+  try{
+    var subs = [];
+    for(var sp = 1; sp <= 6; sp++){
+      if(subRows[sp]) subs.push({ name: SUBFULL[sp], content: subRows[sp].content, status: subRows[sp].status });
+    }
+    var r = await sb.functions.invoke('mn-ai', { body: { mode: 'summary', year: s.y, month: s.m, subprojects: subs, personalCount: perRows.length } });
+    if(r.error || !r.data || !r.data.summary) throw (r.error || new Error('빈 응답'));
+    aiSummaryText = r.data.summary;
+    document.getElementById('aiSummary').textContent = aiSummaryText;
+    document.getElementById('aiBox').classList.add('on');
+    showMsg('ok', '✅ 종합요약이 생성되었습니다. 내용 확인 후 보고서를 내려받으면 맨 앞에 포함됩니다.');
+  }catch(e){
+    showMsg('info', 'ℹ️ AI 종합요약은 아직 연결 준비 중입니다. 요약 없이도 보고서 초안 다운로드는 가능합니다.');
+  }
+  btn.disabled = false; btn.textContent = '🤖 AI 종합요약 생성 (선택)';
+}
+
+init();
+</script>
+
+<!-- ── 개선의견 위젯 (사이트 테스트용) ── -->
+<style>
+#fbBtn{position:fixed;bottom:18px;right:18px;z-index:90;background:#e8a13c;color:#3a2a0d;border:none;border-radius:999px;padding:12px 18px;font-weight:800;font-size:.88rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:inherit}
+#fbPanel{display:none;position:fixed;bottom:70px;right:18px;z-index:90;width:300px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#fbPanel.on{display:block}
+#fbPanel h4{color:#1b3a5c;font-size:.92rem;margin-bottom:8px}
+#fbPanel textarea{width:100%;min-height:90px;border:1px solid #e3ded3;border-radius:9px;padding:9px 11px;font-size:.86rem;font-family:inherit;background:#fbfaf7;resize:vertical}
+#fbPanel button{margin-top:8px;width:100%;background:#1b3a5c;color:#fff;border:none;border-radius:9px;padding:10px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit}
+#fbMsg{font-size:.78rem;margin-top:6px;display:none}
+</style>
+<div id="fbPanel">
+  <h4>💬 이 페이지 개선의견</h4>
+  <textarea id="fbText" placeholder="불편한 점, 개선 아이디어를 자유롭게 적어주세요" maxlength="500"></textarea>
+  <button onclick="sendPageFeedback()">보내기</button>
+  <div id="fbMsg"></div>
+</div>
+<button id="fbBtn" onclick="document.getElementById('fbPanel').classList.toggle('on')">💬 개선의견</button>
+<script>
+async function sendPageFeedback(){
+  var t = document.getElementById('fbText').value.trim();
+  var m = document.getElementById('fbMsg');
+  m.style.display = 'block';
+  if(!t){ m.style.color = '#c0504d'; m.textContent = '내용을 입력해 주세요.'; return; }
+  var ses = await sb.auth.getSession();
+  var email = (ses.data && ses.data.session) ? ses.data.session.user.email : null;
+  var res = await sb.from('mn_feedback').insert({ page: location.pathname, opinion: t, author_email: email });
+  if(res.error){ m.style.color = '#c0504d'; m.textContent = '전송 실패: ' + res.error.message; return; }
+  m.style.color = '#2e8b57'; m.textContent = '✅ 의견이 접수되었습니다. 감사합니다!';
+  document.getElementById('fbText').value = '';
+}
+</script>
+</body>
+</html>

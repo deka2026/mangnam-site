@@ -293,14 +293,23 @@ function removePhoto(i){
 }
 
 /* ══════════════════════════════════════════════════════════
-   AI 검수 — 현재는 UI만 완성된 상태 (엔드포인트 연결 예정)
-   연결 방법: 아래 callAiApi()에서 실제 API를 호출해
-   { typos:[], grammar:[], issues:[], fixedText:'...' } 형태로
-   반환하도록 바꾸면 나머지는 그대로 작동한다.
+   AI 검수 — Supabase Edge Function(mn-ai) 연결.
+   함수가 아직 배포되지 않았거나 키가 없으면 { ready:false }로
+   떨어져서 기존 "준비 중" 안내로 자연스럽게 폴백한다.
    ══════════════════════════════════════════════════════════ */
 async function callAiApi(text){
-  // TODO: AI 엔드포인트 연결 (Supabase Edge Function 또는 지미 /api/ai)
-  return { ready: false };
+  try{
+    var r = await sb.functions.invoke('mn-ai', { body: {
+      mode: 'review',
+      text: text,
+      title: document.getElementById('rTitle').value.trim(),
+      subproject: parseInt(document.getElementById('rSub').value, 10)
+    }});
+    if(r.error || !r.data || r.data.ready !== true) return { ready: false };
+    return r.data; // { ready, typos, grammar, issues, fixedText }
+  }catch(e){
+    return { ready: false };
+  }
 }
 
 async function runAiReview(){
@@ -329,7 +338,8 @@ async function runAiReview(){
   fill('aiTypos', r.typos);
   fill('aiGrammar', r.grammar);
   fill('aiContent', r.issues);
-  aiFixedText = r.fixedText || null;
+  // 수정본이 원문과 같으면 [적용] 버튼을 띄울 필요가 없다
+  aiFixedText = (r.fixedText && r.fixedText.trim() !== text) ? r.fixedText : null;
   document.getElementById('aiApply').classList.toggle('on', !!aiFixedText);
   document.getElementById('aiNote').textContent = aiFixedText ? '수정본을 확인한 뒤 [수정본 본문에 적용]을 누르면 본문이 교체됩니다.' : '';
 }

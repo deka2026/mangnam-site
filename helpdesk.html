@@ -110,6 +110,9 @@
 
       <h2 class="sec">축적된 문답</h2>
       <p class="sec-sub">동료들이 물어본 내용과 답변이 쌓입니다. 같은 질문이 있는지 먼저 찾아보세요. <span class="stat" id="hdStat"></span></p>
+      <input id="faqSearch" type="text" placeholder="🔍 축적 문답에서 찾기 (예: 카드, 정산, 인건비)" maxlength="50"
+        style="width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:.9rem;font-family:inherit;background:#fbfaf7;margin-bottom:12px"
+        oninput="renderFaq(this.value)">
       <div id="faqList"><div class="empty">불러오는 중...</div></div>
 
     </div>
@@ -203,11 +206,37 @@ function searchManual(question){
 }
 
 /* ══════════════════════════════════════════════════════════
-   AI 연결 지점 — 연결되면 아래 함수에서 (질문 + 매뉴얼 발췌)를
-   AI에 보내 자연어 답변을 생성하게 바꾸면 된다.
-   현재는 매뉴얼 원문 발췌를 그대로 보여준다.
+   답변 생성 — Supabase Edge Function(mn-ai)이 배포돼 있으면
+   (질문 + 매뉴얼 발췌)로 자연어 답변을 만들고,
+   아니면 기존처럼 매뉴얼 원문 발췌를 그대로 보여준다.
    ══════════════════════════════════════════════════════════ */
+async function callAiAnswer(question, hits){
+  try{
+    var r = await sb.functions.invoke('mn-ai', { body: {
+      mode: 'helpdesk',
+      question: question,
+      excerpts: hits.map(function(h){ return { t: h.t, p: h.p, c: h.c }; })
+    }});
+    if(r.error || !r.data || r.data.ready !== true || !r.data.answer) return null;
+    return r.data.answer;
+  }catch(e){ return null; }
+}
+
 async function composeAnswer(question, hits){
+  // AI 답변 시도 (발췌가 없어도 안내형 답변은 가능)
+  var aiAnswer = await callAiAnswer(question, hits);
+  if(aiAnswer){
+    var text = '🤖 ' + esc(aiAnswer);
+    if(hits.length){
+      text += '<span class="src">근거: e나라도움 보조사업자 매뉴얼';
+      text += hits.map(function(h){ return ' · ' + esc(h.t) + '(' + h.p + '쪽)'; }).join('');
+      text += '</span>';
+      for(var i = 1; i < hits.length; i++){
+        text += '<span class="rel" onclick="askText(\'' + esc(hits[i].t).replace(/'/g,'') + '\')">관련: ' + esc(hits[i].t) + ' (매뉴얼 ' + hits[i].p + '쪽)</span>';
+      }
+    }
+    return { text: text, html: true, matched: hits.length > 0, top: hits[0] || null, aiText: aiAnswer };
+  }
   if(!hits.length){
     return { text: '메뉴얼에서 딱 맞는 내용을 찾지 못했어요. 😥\n단어를 바꿔 다시 물어봐 주세요. (예: "카드" → "보조금 전용카드")\n이 질문은 축적해 두었으니, 담당자가 확인 후 답을 보완할 수 있습니다.', matched: false };
   }
@@ -250,9 +279,11 @@ async function ask(){
 
   // ── 문답 축적 (향후 상담사이트의 자산) ──
   var sources = hits.map(function(h){ return { t: h.t, p: h.p }; });
-  var answerPlain = ans.matched
-    ? (hits[0].t + ' — ' + hits[0].c.slice(0, 400) + ' (매뉴얼 ' + hits[0].p + '쪽)')
-    : '(매뉴얼 미검색 — 답변 보완 필요)';
+  var answerPlain = ans.aiText
+    ? ans.aiText.slice(0, 1500)
+    : ans.matched
+      ? (hits[0].t + ' — ' + hits[0].c.slice(0, 400) + ' (매뉴얼 ' + hits[0].p + '쪽)')
+      : '(매뉴얼 미검색 — 답변 보완 필요)';
   var ins = await sb.from('mn_helpdesk')
     .insert({ question: q, answer: answerPlain, sources: sources, matched: ans.matched, asked_by: me })
     .select().single();
@@ -279,14 +310,26 @@ async function rateAnswer(btn, id, val){
 }
 
 /* ── 축적 문답 목록 ── */
+var faqRows = [];
 async function loadFaq(){
   var box = document.getElementById('faqList');
   var res = await sb.from('mn_helpdesk').select('*').order('created_at',{ascending:false}).limit(100);
   if(res.error){ box.innerHTML = '<div class="empty">문답을 불러오지 못했습니다.</div>'; return; }
-  var rows = res.data || [];
+  faqRows = res.data || [];
   var st = document.getElementById('hdStat');
-  st.textContent = rows.length ? '(총 ' + rows.length + '건 축적)' : '';
-  if(!rows.length){ box.innerHTML = '<div class="empty">아직 축적된 문답이 없습니다. 첫 질문을 해보세요!</div>'; return; }
+  st.textContent = faqRows.length ? '(총 ' + faqRows.length + '건 축적)' : '';
+  renderFaq(document.getElementById('faqSearch').value);
+}
+function renderFaq(keyword){
+  var box = document.getElementById('faqList');
+  if(!faqRows.length){ box.innerHTML = '<div class="empty">아직 축적된 문답이 없습니다. 첫 질문을 해보세요!</div>'; return; }
+  var kw = String(keyword || '').trim().toLowerCase();
+  var rows = kw
+    ? faqRows.filter(function(r){
+        return (r.question + ' ' + r.answer).toLowerCase().indexOf(kw) >= 0;
+      })
+    : faqRows;
+  if(!rows.length){ box.innerHTML = '<div class="empty">"' + esc(kw) + '" 관련 문답이 아직 없습니다. 위 채팅창에 질문해 보세요!</div>'; return; }
   box.innerHTML = rows.map(function(r, i){
     var d = new Date(r.created_at);
     var dd = d.getFullYear() + '.' + (d.getMonth()+1) + '.' + d.getDate();

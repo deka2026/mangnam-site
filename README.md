@@ -14,8 +14,11 @@
 | `report.html` | 사업결과보고 작성 → AI 검수 → 임시저장/게시 (사진 업로드 포함) |
 | `monthly-personal.html` | 개인별 월간 사업실적 (임시저장·최종저장) |
 | `monthly-subproject.html` | 단위사업 6개별 월간 사업실적 (임시저장·최종저장) |
-| `helpdesk.html` | 이나라도움 도우미 — e나라도움 매뉴얼 기반 상담, 문답 자동 축적 |
+| `monthly-report.html` | 월간보고 취합 — 단위사업·개인 실적 자동 취합 → 한글(HWPX) 보고서 초안 다운로드, AI 종합요약(선택) |
+| `helpdesk.html` | 이나라도움 도우미 — e나라도움 매뉴얼 기반 상담(AI 자연어 답변 지원), 문답 자동 축적·검색 |
 | `manual-data.js` | e나라도움 보조사업자 매뉴얼(기획재정부) 48개 섹션 지식베이스 |
+| `hwpx-lib.js` | 마크다운 → 한글(HWPX) 브라우저 변환 라이브러리 (`tools/make-hwpx-lib.py`가 생성 — 직접 수정 금지) |
+| `supabase/functions/mn-ai/` | 공용 AI Edge Function — review(보고서 검수)·helpdesk(자연어 답변)·summary(월간 종합요약) |
 | `db-*.sql` | Supabase 스키마 (테이블·RLS·스토리지) — 실행 순서: schema → auth → helpdesk |
 
 ## 권한 구조
@@ -26,7 +29,17 @@
 
 > 참고: HTML에 포함된 Supabase publishable key는 공개용으로 설계된 키이며, 데이터 보호는 RLS가 담당한다.
 
-## AI 연결 지점 (예정)
+## AI 연결 (Edge Function `mn-ai`)
 
-- `report.html` → `callAiApi()` : 결과보고 오탈자·비문·내용 검수
-- `helpdesk.html` → `composeAnswer()` : 매뉴얼 발췌 → 자연어 답변 생성
+프런트 3곳(`report.html` 검수 / `helpdesk.html` 자연어 답변 / `monthly-report.html` 종합요약)이
+`sb.functions.invoke('mn-ai', ...)`로 호출한다. 함수가 미배포·키 미설정이면 각 페이지는
+기존 동작(안내 문구·매뉴얼 발췌·요약 없는 초안)으로 자동 폴백하므로 사이트는 그대로 쓸 수 있다.
+
+배포 절차 (서버 담당):
+
+```bash
+supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # 키 설정
+supabase functions deploy mn-ai                      # 배포 (JWT 검증 기본값 유지)
+```
+
+호출 권한은 함수 내부에서 로그인 + `mn_members` 승인 회원인지 다시 확인한다.
