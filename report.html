@@ -180,8 +180,21 @@
 
       <!-- ── 작성한 보고서 목록 ── -->
       <h2 class="sec">작성한 보고서</h2>
-      <p class="sec-sub">임시저장 글은 공개 사이트에 보이지 않습니다. 게시 글을 누르면 수정할 수 있습니다.</p>
+      <p class="sec-sub">임시저장 글은 공개 사이트에 보이지 않습니다. 게시 글을 누르면 수정할 수 있고, [📣 홍보문안]으로 인스타 초안을 뽑을 수 있습니다.</p>
       <div class="rep-list" id="repList"><div class="rep-empty">불러오는 중...</div></div>
+
+      <!-- ── 홍보문안 결과 ── -->
+      <div class="panel" id="promoPanel" style="display:none;margin-top:20px;border-color:var(--violet)">
+        <h2 class="sec" style="color:var(--violet)">📣 홍보문안 초안 — <span id="promoSrc"></span></h2>
+        <p class="sec-sub">복사해서 인스타그램에 붙여넣고, 카드뉴스 문구는 사진 위에 얹어 쓰세요. AI 초안이므로 사실관계를 꼭 확인하세요.</p>
+        <label style="margin-top:0">인스타그램 캡션</label>
+        <textarea id="promoCaption" style="min-height:150px"></textarea>
+        <button class="ai-apply on" style="margin-top:8px" onclick="copyPromo('promoCaption')">캡션 복사</button>
+        <label>카드뉴스 문구</label>
+        <textarea id="promoCards" style="min-height:150px"></textarea>
+        <button class="ai-apply on" style="margin-top:8px" onclick="copyPromo('promoCards')">카드 문구 복사</button>
+        <div class="ai-note" id="promoNote"></div>
+      </div>
 
     </div>
   </div>
@@ -405,6 +418,7 @@ async function loadList(){
       + '<span class="t">' + esc(r.title) + '</span>'
       + '<span class="d">' + esc(SUBPROJECTS[r.subproject]||'일반') + ' · ' + fmtDate(r.created_at) + '</span>'
       + '<button onclick="editReport(' + i + ')">열기</button>'
+      + (pub ? '<button onclick="makePromo(' + i + ')" title="이 보고서로 인스타 캡션·카드뉴스 문구 초안 만들기">📣 홍보문안</button>' : '')
       + '<button class="danger" onclick="delReport(' + r.id + ')">삭제</button>'
       + '</div>';
   }).join('');
@@ -422,6 +436,36 @@ function editReport(i){
   document.getElementById('rSub').value = String(r.subproject || 0);
   renderPhotos();
   window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ── 홍보문안 생성 (mn-ai promo — 미배포 시 안내 폴백) ── */
+async function makePromo(i){
+  var r = window._reports[i]; if(!r) return;
+  var panel = document.getElementById('promoPanel');
+  panel.style.display = 'block';
+  document.getElementById('promoSrc').textContent = r.title;
+  document.getElementById('promoCaption').value = '생성 중... (수십 초 걸릴 수 있습니다)';
+  document.getElementById('promoCards').value = '';
+  document.getElementById('promoNote').textContent = '';
+  panel.scrollIntoView({behavior:'smooth'});
+  try{
+    var res = await sb.functions.invoke('mn-ai', { body: { mode: 'promo', title: r.title, text: r.content, subproject: r.subproject } });
+    if(res.error || !res.data || res.data.ready !== true) throw (res.error || new Error('빈 응답'));
+    document.getElementById('promoCaption').value = res.data.caption || '';
+    document.getElementById('promoCards').value = (res.data.cards || []).map(function(c, idx){
+      return '【' + (idx+1) + '장】 ' + c.head + '\n' + c.body;
+    }).join('\n\n');
+  }catch(e){
+    document.getElementById('promoCaption').value = '';
+    document.getElementById('promoNote').textContent = 'ℹ️ AI 홍보문안 생성은 준비 중입니다(AI 연결 후 사용 가능). 그 전까지는 보고서 내용을 직접 요약해 주세요.';
+  }
+}
+function copyPromo(id){
+  var el = document.getElementById(id);
+  el.select();
+  navigator.clipboard.writeText(el.value).then(function(){
+    document.getElementById('promoNote').textContent = '✅ 복사되었습니다.';
+  }, function(){ document.execCommand('copy'); });
 }
 
 async function delReport(id){

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프로그램 운영 관리 — 망남항 어촌신활력증진사업</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{
+    --navy:#1b3a5c; --navy-dark:#122a44; --sea:#2e7fb0; --sand:#f6f3ec;
+    --ink:#22303c; --sub:#5b6b7a; --line:#e3ded3; --card:#ffffff;
+    --accent:#e8a13c; --ok:#2e8b57; --bad:#c0504d; --violet:#6b5ca5;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--sand);color:var(--ink);line-height:1.65;word-break:keep-all}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:800;font-size:1.05rem}
+  .brand small{font-weight:400;opacity:.75;margin-left:8px;font-size:.78rem}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .top-actions .who{font-size:.82rem;opacity:.85}
+  .top-actions a{border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 13px;border-radius:8px;font-size:.85rem}
+  .top-actions a:hover{background:rgba(255,255,255,.12)}
+
+  main{padding:38px 0 64px}
+  h2.sec{font-size:1.25rem;color:var(--navy);margin-bottom:6px;letter-spacing:-.02em}
+  p.sec-sub{color:var(--sub);font-size:.87rem;margin-bottom:18px}
+  h3.sub{font-size:1rem;color:var(--navy);margin:26px 0 8px;padding-top:20px;border-top:1px solid var(--line)}
+  h3.sub:first-of-type{margin-top:0;padding-top:0;border-top:none}
+
+  .guard{max-width:460px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px;text-align:center}
+  .guard a{display:inline-block;margin-top:16px;background:var(--navy);color:#fff;padding:11px 22px;border-radius:10px;font-weight:700}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:24px}
+  label{display:block;font-size:.83rem;font-weight:700;color:var(--navy);margin:12px 0 5px}
+  input[type=text],input[type=number],input[type=date],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:.92rem;font-family:inherit;background:#fbfaf7}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--sea);border-color:transparent}
+  textarea{min-height:70px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px}
+  @media(max-width:720px){ .grid4{grid-template-columns:1fr 1fr} }
+
+  .btn{border:none;border-radius:9px;padding:11px 18px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn.navy{background:var(--navy);color:#fff}
+  .btn.navy:hover{background:var(--navy-dark)}
+  .btn.line{background:#fff;border:1px solid var(--line);color:var(--navy)}
+  .btn.line:hover{background:#f4f1ea}
+  .btn.warn{background:#fff;border:1px solid #eed3d2;color:var(--bad)}
+  .btn:disabled{opacity:.5;cursor:wait}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .msg{margin-top:12px;padding:11px 15px;border-radius:10px;font-size:.86rem;display:none}
+  .msg.ok{display:block;background:#e9f6ee;color:var(--ok)}
+  .msg.bad{display:block;background:#fbeeed;color:var(--bad)}
+
+  /* 프로그램 목록 */
+  .pg-list{display:flex;flex-direction:column;gap:10px}
+  .pg-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .pg-item.sel{border-color:var(--sea);box-shadow:0 0 0 2px rgba(46,127,176,.15)}
+  .pg-item .st{flex-shrink:0;font-size:.7rem;font-weight:800;padding:3px 10px;border-radius:999px}
+  .pg-item .st.open{background:#e9f6ee;color:var(--ok)}
+  .pg-item .st.closed{background:#fdf3e3;color:#a06b12}
+  .pg-item .st.done{background:#eef1f4;color:var(--sub)}
+  .pg-item .t{flex:1;min-width:200px;font-size:.93rem;font-weight:700;cursor:pointer}
+  .pg-item .t:hover{color:var(--sea)}
+  .pg-item .d{font-size:.76rem;color:#98a4af}
+  .pg-item button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 11px;font-size:.78rem;cursor:pointer;font-family:inherit}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--sub);font-size:.88rem}
+
+  /* 테이블 */
+  .tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+  .tbl th{background:#f4f1ea;color:var(--navy);font-size:.78rem;padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  .tbl td{padding:9px 10px;border-bottom:1px solid #efe9dd;vertical-align:top}
+  .tbl-scroll{overflow-x:auto}
+  .att-check{width:20px;height:20px;cursor:pointer;accent-color:var(--sea)}
+  .rate{font-weight:800;color:var(--sea)}
+
+  /* 설문 집계 */
+  .stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .stat-box{flex:1;min-width:130px;background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:center}
+  .stat-box .num{font-size:1.5rem;font-weight:800;color:var(--navy)}
+  .stat-box .lbl{font-size:.76rem;color:var(--sub)}
+  .op-list{font-size:.86rem}
+  .op-list li{margin:4px 0 4px 18px}
+
+  @media(max-width:640px){ .panel{padding:20px 16px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="admin.html">프로그램 운영 관리 <small>신청·출석·설문·수료증</small></a>
+    <div class="top-actions">
+      <span class="who" id="whoami"></span>
+      <a href="admin.html">← 업무 메뉴</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <div class="guard" id="guard" style="display:none">
+      <h2 style="color:var(--navy)">로그인이 필요합니다</h2>
+      <p style="font-size:.88rem;color:var(--sub);margin-top:8px">프로그램 운영 관리는 담당자 로그인 후 이용할 수 있습니다.</p>
+      <a href="admin.html">로그인 하러 가기</a>
+    </div>
+
+    <div id="app" style="display:none">
+
+      <!-- ── 프로그램 등록 ── -->
+      <div class="panel">
+        <h2 class="sec" id="formTitle">새 프로그램 등록</h2>
+        <p class="sec-sub">등록하면 참가 신청 링크와 만족도 설문 링크가 생깁니다. 링크를 문자·단체방으로 공유하세요.</p>
+        <label>프로그램명 *</label>
+        <input type="text" id="pTitle" maxlength="80" placeholder="예: 망남 마을학교 스마트폰 교실 1기">
+        <div class="grid2">
+          <div>
+            <label>단위사업</label>
+            <select id="pSub">
+              <option value="0">일반 (전체 사업)</option>
+              <option value="1">A1. 교육문화스테이션 조성</option>
+              <option value="2">A2. 망남활력스테이션 조성</option>
+              <option value="3">A3. 어항시설 정비</option>
+              <option value="4">B1. 망남 건강관리실</option>
+              <option value="5" selected>B2. 망남 마을학교</option>
+              <option value="6">B3. 생산자 주도 유통체계</option>
+            </select>
+          </div>
+          <div>
+            <label>상태</label>
+            <select id="pStatus">
+              <option value="open">모집 중</option>
+              <option value="closed">모집 마감 (진행 중)</option>
+              <option value="done">종료</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid4">
+          <div><label>시작일</label><input type="date" id="pStart"></div>
+          <div><label>종료일</label><input type="date" id="pEnd"></div>
+          <div><label>총 회차 수</label><input type="number" id="pSessions" min="1" max="50" value="1"></div>
+          <div><label>정원 (비우면 제한 없음)</label><input type="number" id="pCapacity" min="1" max="999"></div>
+        </div>
+        <div class="grid2">
+          <div><label>장소</label><input type="text" id="pLocation" maxlength="60" placeholder="예: 교육문화스테이션 2층"></div>
+          <div><label>강사</label><input type="text" id="pInstructor" maxlength="40"></div>
+        </div>
+        <label>안내문 (신청 페이지에 표시)</label>
+        <textarea id="pNote" maxlength="500" placeholder="준비물, 참가비, 대상 등 안내할 내용"></textarea>
+        <div class="btn-row">
+          <button class="btn navy" id="saveBtn" onclick="saveProgram()">프로그램 저장</button>
+          <button class="btn line" id="cancelEditBtn" onclick="resetForm()" style="display:none">수정 취소 (새 등록으로)</button>
+        </div>
+        <div class="msg" id="formMsg"></div>
+      </div>
+
+      <!-- ── 프로그램 목록 ── -->
+      <h2 class="sec">프로그램 목록</h2>
+      <p class="sec-sub">프로그램명을 누르면 아래에 신청자·출석·설문 관리가 열립니다.</p>
+      <div class="pg-list" id="pgList"><div class="empty">불러오는 중...</div></div>
+
+      <!-- ── 선택된 프로그램 관리 ── -->
+      <div class="panel" id="managePanel" style="display:none;margin-top:26px">
+        <h2 class="sec" id="mTitle"></h2>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn line" onclick="copyLink('apply')">🔗 신청 링크 복사</button>
+          <button class="btn line" onclick="copyLink('survey')">🔗 설문 링크 복사</button>
+          <button class="btn line" onclick="editProgram()">✏️ 정보 수정</button>
+          <button class="btn warn" onclick="delProgram()">프로그램 삭제</button>
+        </div>
+        <div class="msg" id="mMsg"></div>
+
+        <h3 class="sub">① 신청자 명단 · 출석부 <span id="applicantCount" style="font-size:.8rem;color:var(--sub);font-weight:400"></span></h3>
+        <p class="sec-sub" style="margin-bottom:10px">회차 칸을 체크하면 바로 저장됩니다. 수료증 대상은 왼쪽 체크박스로 고르세요(기본 전원).</p>
+        <div class="tbl-scroll" id="attBox"><div class="empty">신청자가 없습니다.</div></div>
+        <div class="btn-row">
+          <button class="btn line" onclick="addApplicantManual()">＋ 신청자 직접 추가 (현장·전화 접수)</button>
+          <button class="btn navy" onclick="downloadRoster()">📥 출석부 한글파일</button>
+          <button class="btn navy" onclick="printCertificates()">🖨 수료증 인쇄 (선택 인원)</button>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label>수료증 문서번호 접두어</label><input type="text" id="certPrefix" maxlength="30" placeholder="예: 사교원 제2026-"></div>
+          <div><label>수료 기준 안내(수료증 하단 표기, 선택)</label><input type="text" id="certNote" maxlength="60" placeholder="예: 총 8회 중 6회 이상 출석"></div>
+        </div>
+
+        <h3 class="sub">② 만족도 설문 집계 <span id="surveyCount" style="font-size:.8rem;color:var(--sub);font-weight:400"></span></h3>
+        <div id="surveyBox"><div class="empty">아직 제출된 설문이 없습니다.</div></div>
+        <div class="btn-row">
+          <button class="btn navy" onclick="downloadSurvey()">📥 설문 결과 한글파일</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script src="hwpx-lib.js"></script>
+<script>
+var SB_URL = 'https://gklecgujcoznxyvywnyu.supabase.co';
+var SB_KEY = 'sb_publishable_gedQpfHqmnd1hlGNnrglLw_n5b3f3YN';
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+var SUBFULL = {
+  0:'일반', 1:'A1. 교육문화스테이션 조성', 2:'A2. 망남활력스테이션 조성', 3:'A3. 어항시설 정비',
+  4:'B1. 망남 건강관리실', 5:'B2. 망남 마을학교', 6:'B3. 생산자 주도 유통체계'
+};
+var STATUS_KO = { open:'모집중', closed:'마감', done:'종료' };
+
+var me = null;
+var programs = [];
+var cur = null;          // 선택된 프로그램
+var applicants = [];
+var attendance = {};     // 'applicantId-sessionNo' → true
+var surveys = [];
+var editingId = null;
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(d){ return d ? String(d).replace(/-/g,'.') : ''; }
+function showMsg(id, ok, text){
+  var m = document.getElementById(id);
+  m.className = ok ? 'msg ok' : 'msg bad'; m.textContent = text;
+  if(ok) setTimeout(function(){ m.className = 'msg'; }, 4000);
+}
+
+/* ── 세션 가드 ── */
+async function init(){
+  var res = await sb.auth.getSession();
+  var session = res.data ? res.data.session : null;
+  if(!session || !session.user){ document.getElementById('guard').style.display='block'; return; }
+  var email = session.user.email;
+  var adm = await sb.rpc('is_admin');
+  var approved = (adm.data === true);
+  if(!approved){
+    var row = await sb.from('mn_members').select('approved').eq('email', email).maybeSingle();
+    approved = !!(row.data && row.data.approved);
+  }
+  if(!approved){ await sb.auth.signOut(); document.getElementById('guard').style.display='block'; return; }
+  me = email;
+  document.getElementById('whoami').textContent = me;
+  document.getElementById('app').style.display = 'block';
+  loadPrograms();
+}
+
+/* ── 프로그램 등록·수정 ── */
+function formData(){
+  return {
+    title: document.getElementById('pTitle').value.trim(),
+    subproject: parseInt(document.getElementById('pSub').value, 10),
+    status: document.getElementById('pStatus').value,
+    start_date: document.getElementById('pStart').value || null,
+    end_date: document.getElementById('pEnd').value || null,
+    sessions: Math.max(1, parseInt(document.getElementById('pSessions').value, 10) || 1),
+    capacity: parseInt(document.getElementById('pCapacity').value, 10) || null,
+    location: document.getElementById('pLocation').value.trim() || null,
+    instructor: document.getElementById('pInstructor').value.trim() || null,
+    note: document.getElementById('pNote').value.trim() || null
+  };
+}
+async function saveProgram(){
+  var d = formData();
+  if(!d.title){ showMsg('formMsg', false, '프로그램명을 입력해 주세요.'); return; }
+  var btn = document.getElementById('saveBtn');
+  btn.disabled = true;
+  var res;
+  if(editingId){
+    res = await sb.from('mn_programs').update(d).eq('id', editingId);
+  }else{
+    d.created_by = me;
+    res = await sb.from('mn_programs').insert(d);
+  }
+  btn.disabled = false;
+  if(res.error){ showMsg('formMsg', false, '저장 실패: ' + res.error.message); return; }
+  showMsg('formMsg', true, editingId ? '✅ 수정되었습니다.' : '✅ 등록되었습니다. 목록에서 프로그램명을 눌러 링크를 복사하세요.');
+  resetForm();
+  loadPrograms();
+}
+function resetForm(){
+  editingId = null;
+  document.getElementById('formTitle').textContent = '새 프로그램 등록';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  ['pTitle','pStart','pEnd','pCapacity','pLocation','pInstructor','pNote'].forEach(function(id){ document.getElementById(id).value = ''; });
+  document.getElementById('pSub').value = '5';
+  document.getElementById('pStatus').value = 'open';
+  document.getElementById('pSessions').value = '1';
+}
+function editProgram(){
+  if(!cur) return;
+  editingId = cur.id;
+  document.getElementById('formTitle').textContent = '프로그램 수정 — #' + cur.id;
+  document.getElementById('cancelEditBtn').style.display = 'inline-block';
+  document.getElementById('pTitle').value = cur.title;
+  document.getElementById('pSub').value = String(cur.subproject || 0);
+  document.getElementById('pStatus').value = cur.status;
+  document.getElementById('pStart').value = cur.start_date || '';
+  document.getElementById('pEnd').value = cur.end_date || '';
+  document.getElementById('pSessions').value = String(cur.sessions || 1);
+  document.getElementById('pCapacity').value = cur.capacity || '';
+  document.getElementById('pLocation').value = cur.location || '';
+  document.getElementById('pInstructor').value = cur.instructor || '';
+  document.getElementById('pNote').value = cur.note || '';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+async function delProgram(){
+  if(!cur) return;
+  if(!confirm('[' + cur.title + '] 프로그램을 삭제할까요?\n신청자·출석·설문 기록이 모두 함께 삭제됩니다.')) return;
+  var res = await sb.from('mn_programs').delete().eq('id', cur.id);
+  if(res.error){ showMsg('mMsg', false, '삭제 실패: ' + res.error.message); return; }
+  cur = null;
+  document.getElementById('managePanel').style.display = 'none';
+  loadPrograms();
+}
+
+/* ── 목록 ── */
+async function loadPrograms(){
+  var box = document.getElementById('pgList');
+  var res = await sb.from('mn_programs').select('*').order('created_at', {ascending:false});
+  if(res.error){ box.innerHTML = '<div class="empty">목록을 불러오지 못했습니다. (db-programs.sql 실행 전이면 정상입니다)</div>'; return; }
+  programs = res.data || [];
+  if(!programs.length){ box.innerHTML = '<div class="empty">등록된 프로그램이 없습니다. 위에서 첫 프로그램을 등록해 보세요!</div>'; return; }
+  box.innerHTML = programs.map(function(p){
+    var period = [fmtDate(p.start_date), fmtDate(p.end_date)].filter(Boolean).join('~');
+    return '<div class="pg-item' + (cur && cur.id === p.id ? ' sel' : '') + '">'
+      + '<span class="st ' + p.status + '">' + STATUS_KO[p.status] + '</span>'
+      + '<span class="t" onclick="selectProgram(' + p.id + ')">' + esc(p.title) + '</span>'
+      + '<span class="d">' + esc(SUBFULL[p.subproject] || '일반') + (period ? ' · ' + period : '') + ' · ' + (p.sessions || 1) + '회</span>'
+      + '<button onclick="selectProgram(' + p.id + ')">관리 열기</button>'
+      + '</div>';
+  }).join('');
+}
+
+/* ── 프로그램 선택 → 신청자·출석·설문 로드 ── */
+async function selectProgram(id){
+  cur = programs.find(function(p){ return p.id === id; });
+  if(!cur) return;
+  loadPrograms(); // 선택 표시 갱신
+  document.getElementById('managePanel').style.display = 'block';
+  document.getElementById('mTitle').textContent = cur.title;
+  document.getElementById('mMsg').className = 'msg';
+
+  var ares = await sb.from('mn_program_applicants').select('*').eq('program_id', id).order('created_at');
+  applicants = ares.data || [];
+  var tres = await sb.from('mn_program_attendance').select('*').eq('program_id', id);
+  attendance = {};
+  (tres.data || []).forEach(function(r){ if(r.present) attendance[r.applicant_id + '-' + r.session_no] = true; });
+  var sres = await sb.from('mn_program_surveys').select('*').eq('program_id', id).order('created_at');
+  surveys = sres.data || [];
+  renderAttendance();
+  renderSurveys();
+  document.getElementById('managePanel').scrollIntoView({behavior:'smooth'});
+}
+
+/* ── 링크 복사 ── */
+function copyLink(kind){
+  if(!cur) return;
+  var url = new URL('program.html?id=' + cur.id + (kind === 'survey' ? '&mode=survey' : ''), location.href).href;
+  navigator.clipboard.writeText(url).then(function(){
+    showMsg('mMsg', true, '✅ ' + (kind === 'survey' ? '설문' : '신청') + ' 링크를 복사했습니다: ' + url);
+  }, function(){
+    prompt('아래 링크를 복사하세요', url);
+  });
+}
+
+/* ── 신청자·출석 ── */
+function attRate(aid){
+  var n = 0;
+  for(var s = 1; s <= (cur.sessions || 1); s++) if(attendance[aid + '-' + s]) n++;
+  return n;
+}
+function renderAttendance(){
+  var box = document.getElementById('attBox');
+  document.getElementById('applicantCount').textContent =
+    '(신청 ' + applicants.length + '명' + (cur.capacity ? ' / 정원 ' + cur.capacity + '명' : '') + ')';
+  if(!applicants.length){ box.innerHTML = '<div class="empty">신청자가 없습니다. 신청 링크를 공유하거나 직접 추가하세요.</div>'; return; }
+  var S = cur.sessions || 1;
+  var head = '<th style="width:34px"><input type="checkbox" class="att-check" checked onclick="toggleAllCert(this)" title="수료증 전체 선택"></th><th>성명</th><th>연락처</th><th>마을</th>';
+  for(var s = 1; s <= S; s++) head += '<th style="text-align:center">' + s + '회</th>';
+  head += '<th style="text-align:center">출석</th><th></th>';
+  var rows = applicants.map(function(a){
+    var tds = '<td><input type="checkbox" class="att-check cert-check" data-aid="' + a.id + '" checked></td>'
+      + '<td><b>' + esc(a.name) + '</b>' + (a.note ? '<br><span style="font-size:.76rem;color:#98a4af">' + esc(a.note) + '</span>' : '') + '</td>'
+      + '<td>' + esc(a.contact) + '</td><td>' + esc(a.village || '') + '</td>';
+    for(var s = 1; s <= S; s++){
+      var on = !!attendance[a.id + '-' + s];
+      tds += '<td style="text-align:center"><input type="checkbox" class="att-check"' + (on ? ' checked' : '') + ' onchange="toggleAtt(' + a.id + ',' + s + ',this)"></td>';
+    }
+    tds += '<td style="text-align:center" class="rate" id="rate' + a.id + '">' + attRate(a.id) + '/' + S + '</td>'
+      + '<td><button class="btn warn" style="padding:4px 9px;font-size:.74rem" onclick="delApplicant(' + a.id + ')">삭제</button></td>';
+    return '<tr>' + tds + '</tr>';
+  }).join('');
+  box.innerHTML = '<table class="tbl"><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
+}
+async function toggleAtt(aid, sess, el){
+  el.disabled = true;
+  var res;
+  if(el.checked){
+    res = await sb.from('mn_program_attendance').upsert(
+      { program_id: cur.id, applicant_id: aid, session_no: sess, present: true },
+      { onConflict: 'program_id,applicant_id,session_no' });
+  }else{
+    res = await sb.from('mn_program_attendance').delete()
+      .eq('program_id', cur.id).eq('applicant_id', aid).eq('session_no', sess);
+  }
+  el.disabled = false;
+  if(res.error){ el.checked = !el.checked; showMsg('mMsg', false, '출석 저장 실패: ' + res.error.message); return; }
+  attendance[aid + '-' + sess] = el.checked;
+  if(!el.checked) delete attendance[aid + '-' + sess];
+  document.getElementById('rate' + aid).textContent = attRate(aid) + '/' + (cur.sessions || 1);
+}
+function toggleAllCert(el){
+  document.querySelectorAll('.cert-check').forEach(function(c){ c.checked = el.checked; });
+}
+async function addApplicantManual(){
+  var name = prompt('신청자 성함:');
+  if(!name || !name.trim()) return;
+  var contact = prompt('연락처:') || '-';
+  var village = prompt('마을(행정리, 없으면 확인 버튼만):') || null;
+  var res = await sb.from('mn_program_applicants').insert(
+    { program_id: cur.id, name: name.trim(), contact: contact.trim(), village: village });
+  if(res.error){ showMsg('mMsg', false, '추가 실패: ' + res.error.message); return; }
+  selectProgram(cur.id);
+}
+async function delApplicant(aid){
+  var a = applicants.find(function(x){ return x.id === aid; });
+  if(!confirm('[' + (a ? a.name : aid) + '] 신청자를 삭제할까요? 출석 기록도 함께 삭제됩니다.')) return;
+  var res = await sb.from('mn_program_applicants').delete().eq('id', aid);
+  if(res.error){ showMsg('mMsg', false, '삭제 실패: ' + res.error.message); return; }
+  selectProgram(cur.id);
+}
+
+/* ── 출석부 한글파일 ── */
+function programHeaderMd(){
+  var period = [fmtDate(cur.start_date), fmtDate(cur.end_date)].filter(Boolean).join(' ~ ');
+  var md = '| 구분 | 내용 |\n|---|---|\n';
+  md += '| 프로그램명 | ' + cur.title + ' |\n';
+  md += '| 단위사업 | ' + (SUBFULL[cur.subproject] || '일반') + ' |\n';
+  if(period) md += '| 기간 | ' + period + ' (총 ' + (cur.sessions || 1) + '회) |\n';
+  if(cur.location) md += '| 장소 | ' + cur.location + ' |\n';
+  if(cur.instructor) md += '| 강사 | ' + cur.instructor + ' |\n';
+  return md;
+}
+function downloadRoster(){
+  if(!applicants.length){ showMsg('mMsg', false, '신청자가 없어 출석부를 만들 수 없습니다.'); return; }
+  var S = cur.sessions || 1;
+  var md = '## 프로그램 개요\n\n' + programHeaderMd() + '\n## 출석부\n\n';
+  var head = '| 번호 | 성명 | 연락처 | 마을 |';
+  var sep = '|---|---|---|---|';
+  for(var s = 1; s <= S; s++){ head += ' ' + s + '회 |'; sep += '---|'; }
+  head += ' 출석률 |'; sep += '---|';
+  md += head + '\n' + sep + '\n';
+  applicants.forEach(function(a, i){
+    var row = '| ' + (i+1) + ' | ' + a.name + ' | ' + a.contact + ' | ' + (a.village || '') + ' |';
+    for(var s = 1; s <= S; s++) row += (attendance[a.id + '-' + s] ? ' ○ |' : '   |');
+    row += ' ' + attRate(a.id) + '/' + S + ' |';
+    md += row + '\n';
+  });
+  md += '\n※ 사이트 출석 기록을 자동 출력한 문서입니다. (앵커조직: 사회혁신교육원 사회적협동조합)\n';
+  downloadHwpx({ title: cur.title + ' 출석부', subtitle: '망남항 어촌신활력증진사업', markdown: md },
+    '출석부_' + cur.title.replace(/[\\/:*?"<>| ]/g,'_') + '.hwpx');
+  showMsg('mMsg', true, '✅ 출석부 한글파일을 내려받았습니다.');
+}
+
+/* ── 설문 집계 ── */
+function avg(list){
+  var v = list.filter(function(x){ return x != null; });
+  if(!v.length) return null;
+  return Math.round(v.reduce(function(a,b){ return a+b; }, 0) / v.length * 10) / 10;
+}
+function renderSurveys(){
+  var box = document.getElementById('surveyBox');
+  document.getElementById('surveyCount').textContent = surveys.length ? '(응답 ' + surveys.length + '건)' : '';
+  if(!surveys.length){ box.innerHTML = '<div class="empty">아직 제출된 설문이 없습니다. 설문 링크를 공유해 보세요.</div>'; return; }
+  var aAll = avg(surveys.map(function(s){ return s.score; }));
+  var aCon = avg(surveys.map(function(s){ return s.score_content; }));
+  var aOp  = avg(surveys.map(function(s){ return s.score_operation; }));
+  var html = '<div class="stat-row">'
+    + '<div class="stat-box"><div class="num">' + aAll + ' / 5</div><div class="lbl">전체 만족도</div></div>'
+    + (aCon ? '<div class="stat-box"><div class="num">' + aCon + ' / 5</div><div class="lbl">내용</div></div>' : '')
+    + (aOp ? '<div class="stat-box"><div class="num">' + aOp + ' / 5</div><div class="lbl">운영·진행</div></div>' : '')
+    + '<div class="stat-box"><div class="num">' + surveys.length + '건</div><div class="lbl">응답 수</div></div>'
+    + '</div>';
+  var goods = surveys.map(function(s){ return s.good; }).filter(Boolean);
+  var imps  = surveys.map(function(s){ return s.improve; }).filter(Boolean);
+  if(goods.length) html += '<b style="font-size:.85rem;color:var(--ok)">👍 좋았던 점</b><ul class="op-list">' + goods.map(function(g){ return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>';
+  if(imps.length) html += '<b style="font-size:.85rem;color:var(--bad)">🔧 개선할 점</b><ul class="op-list" style="margin-bottom:6px">' + imps.map(function(g){ return '<li>' + esc(g) + '</li>'; }).join('') + '</ul>';
+  box.innerHTML = html;
+}
+function downloadSurvey(){
+  if(!surveys.length){ showMsg('mMsg', false, '제출된 설문이 없습니다.'); return; }
+  var aAll = avg(surveys.map(function(s){ return s.score; }));
+  var aCon = avg(surveys.map(function(s){ return s.score_content; }));
+  var aOp  = avg(surveys.map(function(s){ return s.score_operation; }));
+  var md = '## 프로그램 개요\n\n' + programHeaderMd()
+    + '\n## 만족도 설문 결과 (응답 ' + surveys.length + '건, 5점 만점)\n\n'
+    + '| 항목 | 평균 |\n|---|---|\n'
+    + '| 전체 만족도 | ' + aAll + ' |\n'
+    + (aCon ? '| 내용(주제·강의) | ' + aCon + ' |\n' : '')
+    + (aOp ? '| 운영·진행 | ' + aOp + ' |\n' : '');
+  var goods = surveys.map(function(s){ return s.good; }).filter(Boolean);
+  var imps  = surveys.map(function(s){ return s.improve; }).filter(Boolean);
+  if(goods.length){ md += '\n### 좋았던 점 (주관식)\n\n'; goods.forEach(function(g){ md += '- ' + g.replace(/\n/g,' ') + '\n'; }); }
+  if(imps.length){ md += '\n### 개선할 점 (주관식)\n\n'; imps.forEach(function(g){ md += '- ' + g.replace(/\n/g,' ') + '\n'; }); }
+  md += '\n※ 익명 온라인 설문을 자동 집계한 문서입니다. (앵커조직: 사회혁신교육원 사회적협동조합)\n';
+  downloadHwpx({ title: cur.title + ' 만족도 설문 결과', subtitle: '망남항 어촌신활력증진사업', markdown: md },
+    '설문결과_' + cur.title.replace(/[\\/:*?"<>| ]/g,'_') + '.hwpx');
+  showMsg('mMsg', true, '✅ 설문 결과 한글파일을 내려받았습니다.');
+}
+
+/* ── 수료증 인쇄 (A4, 인당 1장) ── */
+function printCertificates(){
+  var picked = [];
+  document.querySelectorAll('.cert-check').forEach(function(c){
+    if(c.checked){
+      var a = applicants.find(function(x){ return x.id === parseInt(c.dataset.aid, 10); });
+      if(a) picked.push(a);
+    }
+  });
+  if(!picked.length){ showMsg('mMsg', false, '수료증 대상을 한 명 이상 선택해 주세요.'); return; }
+  var prefix = document.getElementById('certPrefix').value.trim();
+  var certNote = document.getElementById('certNote').value.trim();
+  var period = [fmtDate(cur.start_date), fmtDate(cur.end_date)].filter(Boolean).join(' ~ ');
+  var today = new Date();
+  var issued = today.getFullYear() + '년 ' + (today.getMonth()+1) + '월 ' + today.getDate() + '일';
+
+  var pages = picked.map(function(a, i){
+    var no = prefix ? prefix + String(i+1).padStart(2,'0') + '호' : '';
+    return '<div class="cert">'
+      + (no ? '<div class="no">' + esc(no) + '</div>' : '<div class="no"></div>')
+      + '<h1>수 료 증</h1>'
+      + '<div class="who"><span>성명</span><b>' + esc(a.name) + '</b>' + (a.village ? ' <small>(' + esc(a.village) + ')</small>' : '') + '</div>'
+      + '<p class="body">위 사람은 망남항 어촌신활력증진사업<br><b>「' + esc(cur.title) + '」</b>'
+      + (period ? '<br>(' + esc(period) + (cur.sessions > 1 ? ', 총 ' + cur.sessions + '회' : '') + ')' : '')
+      + '<br>과정을 성실히 이수하였기에<br>이 증서를 드립니다.</p>'
+      + (certNote ? '<p class="crit">' + esc(certNote) + '</p>' : '')
+      + '<p class="date">' + issued + '</p>'
+      + '<p class="org">사회혁신교육원 사회적협동조합 이사장</p>'
+      + '<p class="org-sub">망남항 어촌신활력증진사업 앵커조직</p>'
+      + '</div>';
+  }).join('');
+
+  var w = window.open('', '_blank');
+  if(!w){ showMsg('mMsg', false, '팝업이 차단되었습니다. 팝업 허용 후 다시 시도하세요.'); return; }
+  w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>수료증 — ' + esc(cur.title) + '</title><style>'
+    + '@page{size:A4;margin:0}'
+    + '*{margin:0;padding:0;box-sizing:border-box}'
+    + 'body{font-family:"Batang","Nanum Myeongjo",serif;color:#1f2a35}'
+    + '.cert{width:210mm;height:297mm;padding:28mm 24mm;page-break-after:always;display:flex;flex-direction:column;align-items:center;text-align:center;border:6mm solid transparent;outline:1.2mm solid #1b3a5c;outline-offset:-12mm;position:relative}'
+    + '.no{align-self:flex-start;font-size:11pt;margin-left:6mm;margin-top:4mm}'
+    + 'h1{font-size:42pt;letter-spacing:24pt;text-indent:24pt;margin-top:22mm;color:#1b3a5c}'
+    + '.who{margin-top:22mm;font-size:16pt}'
+    + '.who span{font-size:12pt;color:#5b6b7a;margin-right:8mm}'
+    + '.who b{font-size:22pt;letter-spacing:4pt}'
+    + '.who small{font-size:11pt;color:#5b6b7a}'
+    + '.body{margin-top:18mm;font-size:15pt;line-height:2.1}'
+    + '.crit{margin-top:8mm;font-size:10.5pt;color:#5b6b7a}'
+    + '.date{margin-top:auto;font-size:13pt}'
+    + '.org{margin-top:10mm;font-size:17pt;font-weight:700;letter-spacing:2pt}'
+    + '.org-sub{font-size:10.5pt;color:#5b6b7a;margin-top:2mm;margin-bottom:14mm}'
+    + '@media screen{body{background:#888}.cert{background:#fff;margin:10px auto;box-shadow:0 4px 18px rgba(0,0,0,.3)}}'
+    + '</style></head><body>' + pages + '<script>window.onload=function(){window.print()}<\/script></body></html>');
+  w.document.close();
+  showMsg('mMsg', true, '✅ 수료증 ' + picked.length + '장 인쇄 창을 열었습니다. 직인은 인쇄 후 날인하세요.');
+}
+
+init();
+</script>
+
+<!-- ── 개선의견 위젯 (사이트 테스트용) ── -->
+<style>
+#fbBtn{position:fixed;bottom:18px;right:18px;z-index:90;background:#e8a13c;color:#3a2a0d;border:none;border-radius:999px;padding:12px 18px;font-weight:800;font-size:.88rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.2);font-family:inherit}
+#fbPanel{display:none;position:fixed;bottom:70px;right:18px;z-index:90;width:300px;background:#fff;border:1px solid #e3ded3;border-radius:14px;padding:16px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#fbPanel.on{display:block}
+#fbPanel h4{color:#1b3a5c;font-size:.92rem;margin-bottom:8px}
+#fbPanel textarea{width:100%;min-height:90px;border:1px solid #e3ded3;border-radius:9px;padding:9px 11px;font-size:.86rem;font-family:inherit;background:#fbfaf7;resize:vertical}
+#fbPanel button{margin-top:8px;width:100%;background:#1b3a5c;color:#fff;border:none;border-radius:9px;padding:10px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:inherit}
+#fbMsg{font-size:.78rem;margin-top:6px;display:none}
+</style>
+<div id="fbPanel">
+  <h4>💬 이 페이지 개선의견</h4>
+  <textarea id="fbText" placeholder="불편한 점, 개선 아이디어를 자유롭게 적어주세요" maxlength="500"></textarea>
+  <button onclick="sendPageFeedback()">보내기</button>
+  <div id="fbMsg"></div>
+</div>
+<button id="fbBtn" onclick="document.getElementById('fbPanel').classList.toggle('on')">💬 개선의견</button>
+<script>
+async function sendPageFeedback(){
+  var t = document.getElementById('fbText').value.trim();
+  var m = document.getElementById('fbMsg');
+  m.style.display = 'block';
+  if(!t){ m.style.color = '#c0504d'; m.textContent = '내용을 입력해 주세요.'; return; }
+  var ses = await sb.auth.getSession();
+  var email = (ses.data && ses.data.session) ? ses.data.session.user.email : null;
+  var res = await sb.from('mn_feedback').insert({ page: location.pathname, opinion: t, author_email: email });
+  if(res.error){ m.style.color = '#c0504d'; m.textContent = '전송 실패: ' + res.error.message; return; }
+  m.style.color = '#2e8b57'; m.textContent = '✅ 의견이 접수되었습니다. 감사합니다!';
+  document.getElementById('fbText').value = '';
+}
+</script>
+</body>
+</html>

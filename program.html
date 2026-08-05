@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>프로그램 참가 신청 — 망남항 어촌신활력증진사업</title>
+<style>
+  :root{
+    --navy:#1b3a5c; --navy-dark:#122a44; --sea:#2e7fb0; --sand:#f6f3ec;
+    --ink:#22303c; --sub:#5b6b7a; --line:#e3ded3; --card:#ffffff;
+    --accent:#e8a13c; --ok:#2e8b57; --bad:#c0504d;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Segoe UI','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:var(--sand);color:var(--ink);line-height:1.65;word-break:keep-all}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:620px;margin:0 auto;padding:0 20px}
+
+  header{background:var(--navy);color:#fff}
+  .topbar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-weight:800;font-size:1rem}
+  .brand small{font-weight:400;opacity:.75;margin-left:8px;font-size:.76rem}
+
+  main{padding:34px 0 64px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 30px;margin-bottom:20px}
+  .pg-title{font-size:1.3rem;color:var(--navy);font-weight:800;letter-spacing:-.02em}
+  .pg-badge{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 12px;border-radius:999px;margin-bottom:10px}
+  .pg-badge.open{background:#e9f6ee;color:var(--ok)}
+  .pg-badge.closed{background:#fbeeed;color:var(--bad)}
+  .pg-meta{margin-top:14px;font-size:.9rem}
+  .pg-meta div{display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed #efe9dd}
+  .pg-meta b{flex-shrink:0;width:64px;color:var(--sea);font-size:.82rem}
+  .pg-note{margin-top:14px;font-size:.88rem;color:var(--sub);white-space:pre-wrap;background:#fbfaf7;border-radius:10px;padding:13px 16px}
+
+  label{display:block;font-size:.85rem;font-weight:700;color:var(--navy);margin:16px 0 6px}
+  label .req{color:var(--bad)}
+  input[type=text],input[type=tel],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:.95rem;font-family:inherit;background:#fbfaf7}
+  input:focus,textarea:focus{outline:2px solid var(--sea);border-color:transparent}
+  textarea{min-height:90px;resize:vertical}
+
+  /* 별점 */
+  .stars{display:flex;gap:6px}
+  .stars button{border:1px solid var(--line);background:#fbfaf7;border-radius:10px;width:46px;height:44px;font-size:1.25rem;cursor:pointer;filter:grayscale(1);opacity:.55;transition:all .1s}
+  .stars button.on{filter:none;opacity:1;border-color:var(--accent);background:#fdf6e9}
+
+  .submit-btn{width:100%;margin-top:24px;background:var(--navy);color:#fff;border:none;border-radius:10px;padding:15px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit}
+  .submit-btn:hover{background:var(--navy-dark)}
+  .submit-btn:disabled{opacity:.55;cursor:wait}
+  .msg{margin-top:14px;padding:12px 16px;border-radius:10px;font-size:.88rem;display:none}
+  .msg.ok{display:block;background:#e9f6ee;color:var(--ok)}
+  .msg.bad{display:block;background:#fbeeed;color:var(--bad)}
+  .done{text-align:center;padding:30px 10px}
+  .done .big{font-size:2.4rem}
+  .done h3{color:var(--navy);margin:10px 0 6px}
+  .done p{font-size:.9rem;color:var(--sub)}
+  .center-note{max-width:460px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px;text-align:center;color:var(--sub);font-size:.92rem}
+  footer{border-top:1px solid var(--line);padding:22px 0;text-align:center;font-size:.78rem;color:#98a4af}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap topbar">
+    <span class="brand" id="brandTitle">프로그램 참가 신청 <small>망남항 어촌신활력증진사업</small></span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="center-note" id="loading">불러오는 중...</div>
+
+    <div id="app" style="display:none">
+      <div class="panel" id="infoPanel"></div>
+
+      <!-- 참가 신청 폼 -->
+      <div class="panel" id="applyPanel" style="display:none">
+        <h2 style="font-size:1.05rem;color:var(--navy)">참가 신청</h2>
+        <form id="applyForm" onsubmit="return submitApply(event)">
+          <label>성함 <span class="req">*</span></label>
+          <input type="text" id="aName" maxlength="30" required placeholder="예: 김망남">
+          <label>연락처 <span class="req">*</span></label>
+          <input type="tel" id="aContact" maxlength="20" required placeholder="예: 010-1234-5678">
+          <label>마을(행정리)</label>
+          <input type="text" id="aVillage" maxlength="30" placeholder="예: 망남리">
+          <label>요청사항</label>
+          <textarea id="aNote" maxlength="300" placeholder="차량 지원, 식이 제한 등 알려주실 내용이 있으면 적어주세요"></textarea>
+          <button class="submit-btn" id="applyBtn" type="submit">신청하기</button>
+          <div class="msg" id="applyMsg"></div>
+        </form>
+        <div class="done" id="applyDone" style="display:none">
+          <div class="big">🎉</div>
+          <h3>신청이 접수되었습니다!</h3>
+          <p>담당자가 확인 후 연락드립니다.<br>문의: 사회혁신교육원 사회적협동조합</p>
+        </div>
+      </div>
+
+      <!-- 만족도 설문 -->
+      <div class="panel" id="surveyPanel" style="display:none">
+        <h2 style="font-size:1.05rem;color:var(--navy)">만족도 설문</h2>
+        <p style="font-size:.84rem;color:var(--sub);margin-top:4px">이름 없이 제출되는 익명 설문입니다. 다음 프로그램을 더 좋게 만드는 데 씁니다.</p>
+        <form id="surveyForm" onsubmit="return submitSurvey(event)">
+          <label>전체적으로 만족하셨나요? <span class="req">*</span></label>
+          <div class="stars" id="stAll"></div>
+          <label>내용(주제·강의)은 어땠나요?</label>
+          <div class="stars" id="stContent"></div>
+          <label>운영·진행은 어땠나요?</label>
+          <div class="stars" id="stOper"></div>
+          <label>좋았던 점</label>
+          <textarea id="svGood" maxlength="500" placeholder="자유롭게 적어주세요"></textarea>
+          <label>개선할 점</label>
+          <textarea id="svImprove" maxlength="500" placeholder="자유롭게 적어주세요"></textarea>
+          <button class="submit-btn" id="surveyBtn" type="submit">설문 제출</button>
+          <div class="msg" id="surveyMsg"></div>
+        </form>
+        <div class="done" id="surveyDone" style="display:none">
+          <div class="big">🙏</div>
+          <h3>소중한 의견 감사합니다!</h3>
+          <p>더 좋은 프로그램으로 보답하겠습니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="center-note" id="notFound" style="display:none">
+      프로그램을 찾을 수 없습니다.<br>안내받은 링크를 다시 확인해 주세요.
+    </div>
+  </div>
+</main>
+
+<footer>망남항 어촌신활력증진사업 · 앵커조직 사회혁신교육원 사회적협동조합</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+var SB_URL = 'https://gklecgujcoznxyvywnyu.supabase.co';
+var SB_KEY = 'sb_publishable_gedQpfHqmnd1hlGNnrglLw_n5b3f3YN';
+var sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+var SUBFULL = {
+  0:'전체 사업', 1:'A1. 교육문화스테이션 조성', 2:'A2. 망남활력스테이션 조성', 3:'A3. 어항시설 정비',
+  4:'B1. 망남 건강관리실', 5:'B2. 망남 마을학교', 6:'B3. 생산자 주도 유통체계'
+};
+var params = new URLSearchParams(location.search);
+var programId = parseInt(params.get('id') || '0', 10);
+var mode = params.get('mode') === 'survey' ? 'survey' : 'apply';
+var program = null;
+var scores = { all: 0, content: 0, oper: 0 };
+
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function fmtDate(d){ return d ? String(d).replace(/-/g,'.') : ''; }
+function showMsg(id, ok, text){
+  var m = document.getElementById(id);
+  m.className = ok ? 'msg ok' : 'msg bad'; m.textContent = text;
+}
+
+async function init(){
+  if(!programId){ document.getElementById('loading').style.display='none'; document.getElementById('notFound').style.display='block'; return; }
+  var res = await sb.from('mn_programs').select('*').eq('id', programId).maybeSingle();
+  document.getElementById('loading').style.display = 'none';
+  if(res.error || !res.data){ document.getElementById('notFound').style.display='block'; return; }
+  program = res.data;
+  document.title = program.title + ' — ' + (mode === 'survey' ? '만족도 설문' : '참가 신청');
+  document.getElementById('brandTitle').innerHTML =
+    (mode === 'survey' ? '만족도 설문' : '프로그램 참가 신청') + ' <small>망남항 어촌신활력증진사업</small>';
+
+  var open = program.status === 'open';
+  var period = [fmtDate(program.start_date), fmtDate(program.end_date)].filter(Boolean).join(' ~ ');
+  var meta = '';
+  if(period) meta += '<div><b>기간</b><span>' + esc(period) + (program.sessions > 1 ? ' (총 ' + program.sessions + '회)' : '') + '</span></div>';
+  if(program.location) meta += '<div><b>장소</b><span>' + esc(program.location) + '</span></div>';
+  if(program.instructor) meta += '<div><b>강사</b><span>' + esc(program.instructor) + '</span></div>';
+  if(program.capacity) meta += '<div><b>정원</b><span>' + program.capacity + '명 (선착순)</span></div>';
+  meta += '<div><b>분야</b><span>' + esc(SUBFULL[program.subproject] || '전체 사업') + '</span></div>';
+
+  document.getElementById('infoPanel').innerHTML =
+    (mode === 'apply' ? '<span class="pg-badge ' + (open?'open':'closed') + '">' + (open?'모집 중':'모집 마감') + '</span>' : '')
+    + '<div class="pg-title">' + esc(program.title) + '</div>'
+    + '<div class="pg-meta">' + meta + '</div>'
+    + (program.note ? '<div class="pg-note">' + esc(program.note) + '</div>' : '');
+
+  document.getElementById('app').style.display = 'block';
+  if(mode === 'survey'){
+    document.getElementById('surveyPanel').style.display = 'block';
+    buildStars('stAll','all'); buildStars('stContent','content'); buildStars('stOper','oper');
+  }else if(open){
+    document.getElementById('applyPanel').style.display = 'block';
+  }else{
+    document.getElementById('infoPanel').innerHTML +=
+      '<div class="msg bad" style="display:block;margin-top:16px">모집이 마감되었습니다. 다음 기수를 기다려 주세요. 😊</div>';
+  }
+}
+
+/* ── 참가 신청 ── */
+async function submitApply(e){
+  e.preventDefault();
+  var btn = document.getElementById('applyBtn');
+  btn.disabled = true;
+  var res = await sb.from('mn_program_applicants').insert({
+    program_id: programId,
+    name: document.getElementById('aName').value.trim(),
+    contact: document.getElementById('aContact').value.trim(),
+    village: document.getElementById('aVillage').value.trim() || null,
+    note: document.getElementById('aNote').value.trim() || null
+  });
+  btn.disabled = false;
+  if(res.error){ showMsg('applyMsg', false, '접수 실패: 잠시 후 다시 시도해 주세요.'); return false; }
+  document.getElementById('applyForm').style.display = 'none';
+  document.getElementById('applyDone').style.display = 'block';
+  return false;
+}
+
+/* ── 별점 ── */
+function buildStars(elId, key){
+  var box = document.getElementById(elId);
+  for(var v = 1; v <= 5; v++){
+    (function(v){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = '⭐';
+      b.onclick = function(){
+        scores[key] = v;
+        Array.prototype.forEach.call(box.children, function(c, i){ c.classList.toggle('on', i < v); });
+      };
+      box.appendChild(b);
+    })(v);
+  }
+}
+
+/* ── 설문 제출 ── */
+async function submitSurvey(e){
+  e.preventDefault();
+  if(!scores.all){ showMsg('surveyMsg', false, '전체 만족도 별점을 선택해 주세요.'); return false; }
+  var btn = document.getElementById('surveyBtn');
+  btn.disabled = true;
+  var res = await sb.from('mn_program_surveys').insert({
+    program_id: programId,
+    score: scores.all,
+    score_content: scores.content || null,
+    score_operation: scores.oper || null,
+    good: document.getElementById('svGood').value.trim() || null,
+    improve: document.getElementById('svImprove').value.trim() || null
+  });
+  btn.disabled = false;
+  if(res.error){ showMsg('surveyMsg', false, '제출 실패: 잠시 후 다시 시도해 주세요.'); return false; }
+  document.getElementById('surveyForm').style.display = 'none';
+  document.getElementById('surveyDone').style.display = 'block';
+  return false;
+}
+
+init();
+</script>
+</body>
+</html>

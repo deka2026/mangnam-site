@@ -156,6 +156,49 @@ Deno.serve(async (req) => {
       return json(200, { ready: true, summary: block && block.type === "text" ? block.text : "" });
     }
 
+    // ── ④ 홍보 문안 (인스타 캡션 + 카드뉴스 문구) ──
+    if (mode === "promo") {
+      const text = String(body.text ?? "").slice(0, 15000);
+      const title = String(body.title ?? "");
+      if (!text.trim()) return json(400, { error: "원문이 없습니다" });
+      const PROMO_SCHEMA = {
+        type: "object",
+        properties: {
+          caption: { type: "string", description: "인스타그램 게시글 캡션 (본문 + 줄바꿈 + 해시태그 8~12개)" },
+          cards: {
+            type: "array",
+            description: "카드뉴스 4~6장. 1장은 표지(짧고 강한 제목), 마지막 장은 참여·문의 안내",
+            items: {
+              type: "object",
+              properties: {
+                head: { type: "string", description: "카드 상단 큰 글씨 (15자 안팎)" },
+                body: { type: "string", description: "카드 본문 (2~3줄, 60자 안팎)" },
+              },
+              required: ["head", "body"],
+              additionalProperties: false,
+            },
+          },
+        },
+        required: ["caption", "cards"],
+        additionalProperties: false,
+      } as const;
+      const response = await anthropic.messages.create({
+        model: "claude-opus-4-8",
+        max_tokens: 8000,
+        thinking: { type: "adaptive" },
+        output_config: { format: { type: "json_schema", schema: PROMO_SCHEMA } },
+        system:
+          "너는 완도군 망남항 어촌신활력증진사업의 SNS 홍보 담당이다. 사업결과보고서를 주민·군민이 보는 인스타그램 콘텐츠로 바꾼다. " +
+          "말투는 따뜻하고 쉬운 구어체(어르신도 이해), 이모지 적당히, 과장·확정되지 않은 사실 금지 — 보고서에 있는 내용만 쓴다. " +
+          "해시태그에 #망남항 #어촌신활력증진사업 #완도 를 반드시 포함한다. " +
+          "카드뉴스는 사진 위에 얹을 짧은 문구이므로 길면 안 된다.",
+        messages: [{ role: "user", content: `보고서 제목: ${title}\n\n보고서 본문:\n${text}` }],
+      });
+      const block = response.content.find((b) => b.type === "text");
+      if (!block || block.type !== "text") throw new Error("빈 응답");
+      return json(200, { ready: true, ...JSON.parse(block.text) });
+    }
+
     return json(400, { error: `알 수 없는 mode: ${mode}` });
   } catch (e) {
     console.error("mn-ai error:", e);
