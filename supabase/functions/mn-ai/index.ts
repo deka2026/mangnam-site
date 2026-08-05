@@ -45,26 +45,6 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "POST only" });
 
-  // ── 승인 회원 확인 ──
-  const authHeader = req.headers.get("Authorization") ?? "";
-  const sb = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_ANON_KEY")!,
-    { global: { headers: { Authorization: authHeader } } },
-  );
-  const { data: userData } = await sb.auth.getUser();
-  const email = userData?.user?.email;
-  if (!email) return json(401, { error: "로그인이 필요합니다" });
-  const { data: isAdmin } = await sb.rpc("is_admin");
-  if (isAdmin !== true) {
-    const { data: member } = await sb.from("mn_members").select("approved").eq("email", email).maybeSingle();
-    if (!member?.approved) return json(403, { error: "승인된 회원이 아닙니다" });
-  }
-
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return json(503, { error: "AI 키가 아직 설정되지 않았습니다 (관리자에게 문의)" });
-  const anthropic = new Anthropic({ apiKey });
-
   let body: Record<string, unknown>;
   try {
     body = await req.json();
@@ -72,6 +52,31 @@ Deno.serve(async (req) => {
     return json(400, { error: "잘못된 요청 형식" });
   }
   const mode = body.mode as string;
+
+  // ── 권한 확인 ──
+  // port/portdoc은 주민용 공개 페이지(port-request.html)에서 비로그인으로 쓰는 모드다.
+  // 나머지(review/helpdesk/summary/promo)는 로그인 + mn_members 승인 회원만.
+  const PUBLIC_MODES = ["port", "portdoc"];
+  if (!PUBLIC_MODES.includes(mode)) {
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const sb = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } },
+    );
+    const { data: userData } = await sb.auth.getUser();
+    const email = userData?.user?.email;
+    if (!email) return json(401, { error: "로그인이 필요합니다" });
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (isAdmin !== true) {
+      const { data: member } = await sb.from("mn_members").select("approved").eq("email", email).maybeSingle();
+      if (!member?.approved) return json(403, { error: "승인된 회원이 아닙니다" });
+    }
+  }
+
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!apiKey) return json(503, { error: "AI 키가 아직 설정되지 않았습니다 (관리자에게 문의)" });
+  const anthropic = new Anthropic({ apiKey });
 
   try {
     // ── ① 사업결과보고 검수 ──
@@ -193,6 +198,72 @@ Deno.serve(async (req) => {
           "해시태그에 #망남항 #어촌신활력증진사업 #완도 를 반드시 포함한다. " +
           "카드뉴스는 사진 위에 얹을 짧은 문구이므로 길면 안 된다.",
         messages: [{ role: "user", content: `보고서 제목: ${title}\n\n보고서 본문:\n${text}` }],
+      });
+      const block = response.content.find((b) => b.type === "text");
+      if (!block || block.type !== "text") throw new Error("빈 응답");
+      return json(200, { ready: true, ...JSON.parse(block.text) });
+    }
+
+    // ── ⑤ 어항시설 개선 — 주민 맞춤 안내 (공개) ──
+    if (mode === "port") {
+      const want = String(body.want ?? "").slice(0, 1500);
+      if (!want.trim()) return json(400, { error: "요청 내용이 없습니다" });
+      const category = String(body.category ?? "").slice(0, 60);
+      const loc = String(body.location ?? "").slice(0, 120);
+      const policies = Array.isArray(body.policies) ? body.policies.slice(0, 4) : [];
+      const polText = policies
+        .map((p: { name?: string; host?: string; support?: string; how?: string; note?: string }, i: number) =>
+          `[사업 ${i + 1}] ${p.name} (주관: ${p.host})\n지원: ${p.support}\n신청: ${p.how}${p.note ? `\n유의: ${p.note}` : ""}`)
+        .join("\n\n").slice(0, 8000);
+      const response = await anthropic.messages.create({
+        model: "claude-opus-4-8",
+        max_tokens: 2048,
+        thinking: { type: "adaptive" },
+        system:
+          "너는 완도군 망남항 어촌신활력증진사업 앵커조직의 주민 안내 담당이다. 어르신도 이해할 수 있는 쉬운 존댓말로 답한다. " +
+          "아래 '지원사업 목록'에 있는 내용만 근거로, 주민의 요청에 가장 맞는 사업 1~2개를 골라 ①왜 이 사업이 맞는지 ②다음에 무엇을 하면 되는지(이 페이지에서 신청서 작성·접수하면 앵커조직이 검토·전달한다는 점 포함)를 안내하라. " +
+          "목록에 없는 조건·금액·기한은 절대 지어내지 말고 '접수 후 담당자가 확인해 알려드린다'고 말한다. 500자 안팎, 마크다운 없이.",
+        messages: [{
+          role: "user",
+          content: `주민 요청 — 시설 종류: ${category}${loc ? `, 위치: ${loc}` : ""}\n내용: ${want}\n\n지원사업 목록:\n${polText || "(매칭된 사업 없음 — 접수하면 담당자가 직접 찾아 안내한다고 알려줄 것)"}`,
+        }],
+      });
+      const block = response.content.find((b) => b.type === "text");
+      return json(200, { ready: true, guide: block && block.type === "text" ? block.text : "" });
+    }
+
+    // ── ⑥ 어항시설 개선 — 신청서 문안 다듬기 (공개) ──
+    if (mode === "portdoc") {
+      const state = String(body.state ?? "").slice(0, 3000);
+      const request = String(body.request ?? "").slice(0, 3000);
+      if (!state.trim() || !request.trim()) return json(400, { error: "다듬을 내용이 없습니다" });
+      const effect = String(body.effect ?? "").slice(0, 1500);
+      const category = String(body.category ?? "").slice(0, 60);
+      const loc = String(body.location ?? "").slice(0, 120);
+      const PORTDOC_SCHEMA = {
+        type: "object",
+        properties: {
+          state: { type: "string", description: "현황 및 문제점 — 격식 있는 건의문체로 다듬은 것" },
+          request: { type: "string", description: "개선 요청 내용 — 격식 있는 건의문체로 다듬은 것" },
+          effect: { type: "string", description: "기대 효과 — 없으면 현황·요청에서 자연스럽게 도출해 2~3문장 작성" },
+        },
+        required: ["state", "request", "effect"],
+        additionalProperties: false,
+      } as const;
+      const response = await anthropic.messages.create({
+        model: "claude-opus-4-8",
+        max_tokens: 4096,
+        thinking: { type: "adaptive" },
+        output_config: { format: { type: "json_schema", schema: PORTDOC_SCHEMA } },
+        system:
+          "너는 주민이 행정기관에 내는 시설 개선 건의서 문안을 다듬는 담당이다. " +
+          "주민이 구어체로 쓴 내용을 격식 있는 건의문체(~함, ~하고자 함 또는 정중한 경어체)로 다듬되, " +
+          "주민이 말하지 않은 사실·수치·지명을 추가하지 말고, 뜻이 바뀌지 않게 하라. 안전 위험이 언급되면 그 점을 앞세워 강조해도 된다. " +
+          "기대 효과가 비어 있으면 현황·요청 내용에서 자연스럽게 도출되는 효과만 2~3문장으로 쓴다.",
+        messages: [{
+          role: "user",
+          content: `시설 종류: ${category}${loc ? `, 위치: ${loc}` : ""}\n\n[현황 및 문제점]\n${state}\n\n[개선 요청 내용]\n${request}\n\n[기대 효과]\n${effect || "(비어 있음)"}`,
+        }],
       });
       const block = response.content.find((b) => b.type === "text");
       if (!block || block.type !== "text") throw new Error("빈 응답");
