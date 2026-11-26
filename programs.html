@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>프로그램 운영 관리 — 망남항 어촌신활력증진사업</title>
+<title>프로그램 운영 관리 — 완도 망남생활권 어촌신활력증진사업</title>
 <meta name="robots" content="noindex">
 <style>
   :root{
@@ -87,9 +87,12 @@
 
   @media(max-width:640px){ .panel{padding:20px 16px} }
 </style>
+<!-- 2026-11-27 통합 글꼴(Pretendard) 맞춤 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;}#sk-notice{font-family:inherit!important}</style>
 </head>
 <body>
-<div id="sk-notice" style="position:sticky;top:0;z-index:9999;background:#fff4d6;color:#5a3d00;border-bottom:1px solid #e8c97a;padding:10px 16px;font:14px/1.5 sans-serif;text-align:center">이 사이트의 로그인·신청·게시 기능은 사교원 통합사이트 개편(2026-10)으로 잠시 멈춰 있습니다. 문의는 <a href="https://sakyowon.co.kr/#/contact" style="color:#8a5a00;font-weight:600">사교원 홈페이지 문의</a>로 주세요.</div>
+<div id="sk-notice" style="position:sticky;top:0;z-index:9999;background:#fff4d6;color:#5a3d00;border-bottom:1px solid #e8c97a;padding:10px 16px;font:14px/1.5 sans-serif;text-align:center">이 사이트의 로그인·신청·게시 기능은 2026년 10월부터 쓰지 않습니다. 사업 소식은 <a href="https://vitality.sakyowon.co.kr/" style="color:#8a5a00;font-weight:600">망남 사업 사이트(vitality.sakyowon.co.kr)</a>에서 보실 수 있습니다.</div>
 
 
 <header>
@@ -325,7 +328,7 @@ async function delProgram(){
 async function loadPrograms(){
   var box = document.getElementById('pgList');
   var res = await sb.from('mn_programs').select('*').order('created_at', {ascending:false});
-  if(res.error){ box.innerHTML = '<div class="empty">목록을 불러오지 못했습니다. (db-programs.sql 실행 전이면 정상입니다)</div>'; return; }
+  if(res.error){ box.innerHTML = '<div class="empty">목록을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.</div>'; return; }
   programs = res.data || [];
   if(!programs.length){ box.innerHTML = '<div class="empty">등록된 프로그램이 없습니다. 위에서 첫 프로그램을 등록해 보세요!</div>'; return; }
   box.innerHTML = programs.map(function(p){
@@ -464,8 +467,8 @@ function downloadRoster(){
     row += ' ' + attRate(a.id) + '/' + S + ' |';
     md += row + '\n';
   });
-  md += '\n※ 사이트 출석 기록을 자동 출력한 문서입니다. (앵커조직: 사회혁신교육원 사회적협동조합)\n';
-  downloadHwpx({ title: cur.title + ' 출석부', subtitle: '망남항 어촌신활력증진사업', markdown: md },
+  md += '\n※ 사이트 출석 기록을 자동 출력한 문서입니다. (앵커조직: 사회혁신교육원사회적협동조합)\n';
+  downloadHwpx({ title: cur.title + ' 출석부', subtitle: '완도 망남생활권 어촌신활력증진사업', markdown: md },
     '출석부_' + cur.title.replace(/[\\/:*?"<>| ]/g,'_') + '.hwpx');
   showMsg('mMsg', true, '✅ 출석부 한글파일을 내려받았습니다.');
 }
@@ -510,8 +513,8 @@ function downloadSurvey(){
   var imps  = surveys.map(function(s){ return s.improve; }).filter(Boolean);
   if(goods.length){ md += '\n### 좋았던 점 (주관식)\n\n'; goods.forEach(function(g){ md += '- ' + g.replace(/\n/g,' ') + '\n'; }); }
   if(imps.length){ md += '\n### 개선할 점 (주관식)\n\n'; imps.forEach(function(g){ md += '- ' + g.replace(/\n/g,' ') + '\n'; }); }
-  md += '\n※ 익명 온라인 설문을 자동 집계한 문서입니다. (앵커조직: 사회혁신교육원 사회적협동조합)\n';
-  downloadHwpx({ title: cur.title + ' 만족도 설문 결과', subtitle: '망남항 어촌신활력증진사업', markdown: md },
+  md += '\n※ 익명 온라인 설문을 자동 집계한 문서입니다. (앵커조직: 사회혁신교육원사회적협동조합)\n';
+  downloadHwpx({ title: cur.title + ' 만족도 설문 결과', subtitle: '완도 망남생활권 어촌신활력증진사업', markdown: md },
     '설문결과_' + cur.title.replace(/[\\/:*?"<>| ]/g,'_') + '.hwpx');
   showMsg('mMsg', true, '✅ 설문 결과 한글파일을 내려받았습니다.');
 }
@@ -538,13 +541,13 @@ function printCertificates(){
       + (no ? '<div class="no">' + esc(no) + '</div>' : '<div class="no"></div>')
       + '<h1>수 료 증</h1>'
       + '<div class="who"><span>성명</span><b>' + esc(a.name) + '</b>' + (a.village ? ' <small>(' + esc(a.village) + ')</small>' : '') + '</div>'
-      + '<p class="body">위 사람은 망남항 어촌신활력증진사업<br><b>「' + esc(cur.title) + '」</b>'
+      + '<p class="body">위 사람은 완도 망남생활권 어촌신활력증진사업<br><b>「' + esc(cur.title) + '」</b>'
       + (period ? '<br>(' + esc(period) + (cur.sessions > 1 ? ', 총 ' + cur.sessions + '회' : '') + ')' : '')
       + '<br>과정을 성실히 이수하였기에<br>이 증서를 드립니다.</p>'
       + (certNote ? '<p class="crit">' + esc(certNote) + '</p>' : '')
       + '<p class="date">' + issued + '</p>'
-      + '<p class="org">사회혁신교육원 사회적협동조합 이사장</p>'
-      + '<p class="org-sub">망남항 어촌신활력증진사업 앵커조직</p>'
+      + '<p class="org">사회혁신교육원사회적협동조합 이사장</p>'
+      + '<p class="org-sub">완도 망남생활권 어촌신활력증진사업 앵커조직</p>'
       + '</div>';
   }).join('');
 

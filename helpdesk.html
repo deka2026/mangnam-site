@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>이나라도움 도우미 — 망남항 어촌신활력증진사업</title>
+<title>e나라도움 도우미 — 완도 망남생활권 어촌신활력증진사업</title>
 <meta name="robots" content="noindex">
 <style>
   :root{
@@ -70,14 +70,17 @@
 
   @media(max-width:640px){ .bub{max-width:95%} }
 </style>
+<!-- 2026-11-27 통합 글꼴(Pretendard) 맞춤 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>body{font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;}#sk-notice{font-family:inherit!important}</style>
 </head>
 <body>
-<div id="sk-notice" style="position:sticky;top:0;z-index:9999;background:#fff4d6;color:#5a3d00;border-bottom:1px solid #e8c97a;padding:10px 16px;font:14px/1.5 sans-serif;text-align:center">이 사이트의 로그인·신청·게시 기능은 사교원 통합사이트 개편(2026-10)으로 잠시 멈춰 있습니다. 문의는 <a href="https://sakyowon.co.kr/#/contact" style="color:#8a5a00;font-weight:600">사교원 홈페이지 문의</a>로 주세요.</div>
+<div id="sk-notice" style="position:sticky;top:0;z-index:9999;background:#fff4d6;color:#5a3d00;border-bottom:1px solid #e8c97a;padding:10px 16px;font:14px/1.5 sans-serif;text-align:center">이 사이트의 로그인·신청·게시 기능은 2026년 10월부터 쓰지 않습니다. 사업 소식은 <a href="https://vitality.sakyowon.co.kr/" style="color:#8a5a00;font-weight:600">망남 사업 사이트(vitality.sakyowon.co.kr)</a>에서 보실 수 있습니다.</div>
 
 
 <header>
   <div class="wrap topbar">
-    <a class="brand" href="admin.html">이나라도움 도우미 <small>e나라도움 사용법 상담</small></a>
+    <a class="brand" href="admin.html">e나라도움 도우미 <small>e나라도움 사용법 상담</small></a>
     <div class="top-actions">
       <span class="who" id="whoami"></span>
       <a href="admin.html">← 업무 메뉴</a>
@@ -90,14 +93,14 @@
 
     <div class="guard" id="guard" style="display:none">
       <h2 style="color:var(--navy)">로그인이 필요합니다</h2>
-      <p style="font-size:.88rem;color:var(--sub);margin-top:8px">이나라도움 도우미는 담당자 로그인 후 이용할 수 있습니다.</p>
+      <p style="font-size:.88rem;color:var(--sub);margin-top:8px">e나라도움 도우미는 담당자 로그인 후 이용할 수 있습니다.</p>
       <a href="admin.html">로그인 하러 가기</a>
     </div>
 
     <div id="app" style="display:none">
 
       <div class="chat">
-        <div class="chat-head">🤝 이나라도움 도우미 <span style="font-weight:400;font-size:.78rem;opacity:.85">— 보조사업자 매뉴얼(기획재정부) 기반</span></div>
+        <div class="chat-head">🤝 e나라도움 도우미 <span style="font-weight:400;font-size:.78rem;opacity:.85">— 보조사업자 매뉴얼(기획재정부) 기반</span></div>
         <div class="chat-body" id="chatBody">
           <div class="bub bot">안녕하세요! <b class="tt">e나라도움</b> 사용 중 막히는 걸 물어보세요.
 매뉴얼에서 관련 내용을 찾아 쉽게 설명해 드립니다.
@@ -240,7 +243,7 @@ async function composeAnswer(question, hits){
     return { text: text, html: true, matched: hits.length > 0, top: hits[0] || null, aiText: aiAnswer };
   }
   if(!hits.length){
-    return { text: '메뉴얼에서 딱 맞는 내용을 찾지 못했어요. 😥\n단어를 바꿔 다시 물어봐 주세요. (예: "카드" → "보조금 전용카드")\n이 질문은 축적해 두었으니, 담당자가 확인 후 답을 보완할 수 있습니다.', matched: false };
+    return { text: '매뉴얼에서 딱 맞는 내용을 찾지 못했습니다.\n낱말을 바꿔 다시 물어봐 주세요. (예: "카드" → "보조금 전용카드")\n이 질문은 축적해 두었으니, 담당자가 확인 후 답을 보완할 수 있습니다.', matched: false };
   }
   var top = hits[0];
   var body = top.c.length > 900 ? top.c.slice(0, 900) + ' …' : top.c;
