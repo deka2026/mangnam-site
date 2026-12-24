@@ -18,6 +18,9 @@
 
   header{background:var(--navy);color:#fff}
   .topbar{display:flex;align-items:center;justify-content:space-between;height:60px}
+  /* 2026-12-24: 휴대폰에서 머리띠 오른쪽 단추가 두 줄로 꺾이지 않게 */
+  .topbar>a:not(.brand),.top-actions{white-space:nowrap;flex:none}
+  .topbar .brand{min-width:0}
   .brand{font-weight:800;font-size:1rem}
   .brand small{font-weight:400;opacity:.75;margin-left:8px;font-size:.76rem}
   .topbar a.home{border:1px solid rgba(255,255,255,.35);color:#fff;padding:7px 13px;border-radius:8px;font-size:.85rem}
